@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina Bank — Arquitectura Data Lakehouse &amp; Glosario de Servicios</title>
+  <style>
+    :root {
+      --bg-primary: #060b16;
+      --bg-secondary: #0b1324;
+      --bg-card: #111c33;
+      --bg-card-hover: #172645;
+      --border: rgba(148, 163, 184, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --silver: #93c5fd;
+      --gold: #fbbf24;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 22px 55px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(167, 139, 250, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 40%),
+        var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(6, 11, 22, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #04101f;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--text-secondary); display: block; }
+
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--cyan);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: blink 1.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    /* Container & Headings */
+    .container { max-width: 1380px; margin: 0 auto; padding: 34px 24px 80px; }
+    section { margin-bottom: 68px; scroll-margin-top: 84px; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    h1 { font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 14px; }
+    h2 { font-size: clamp(1.45rem, 2.4vw, 1.98rem); letter-spacing: -0.02em; line-height: 1.2; }
+    h3 { font-size: 1.06rem; letter-spacing: -0.01em; }
+
+    .gradient-text {
+      background: linear-gradient(95deg, #f8fafc 0%, var(--cyan) 50%, var(--violet) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .lead { font-size: 1.02rem; color: var(--text-secondary); max-width: 840px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(145deg, rgba(17, 28, 51, 0.92), rgba(10, 17, 33, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 34px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto auto;
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.15), transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #04101f;
+      box-shadow: 0 8px 25px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(56, 189, 248, 0.42); }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+    .btn-ghost:hover { background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.35); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .kpi-card {
+      background: rgba(6, 11, 22, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 18px;
+    }
+    .kpi-value { font-size: 1.5rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
+    .kpi-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover { border-color: rgba(56, 189, 248, 0.32); }
+    .card p { color: var(--text-secondary); font-size: 14px; margin-top: 8px; }
+
+    .chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .chip-cyan { background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .chip-emerald { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .chip-amber { background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .chip-rose { background: rgba(244, 63, 94, 0.14); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.3); }
+    .chip-violet { background: rgba(167, 139, 250, 0.14); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.3); }
+
+    /* Interactive Architecture Stage */
+    .arch-shell {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .arch-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      background: rgba(17, 28, 51, 0.94);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .ctrl-btn {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .ctrl-btn:hover { color: var(--text-primary); border-color: rgba(148, 163, 184, 0.35); }
+    .ctrl-btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: var(--cyan); }
+    .ctrl-btn.peak-active {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--rose);
+      color: #fda4af;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.28);
+    }
+
+    .live-telemetry {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(6, 11, 22, 0.76);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tele-item { display: flex; flex-direction: column; gap: 2px; }
+    .tele-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .tele-val { font-size: 15px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
+    .tele-val.peak { color: #fb7185; }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 12px 10px 6px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.07), transparent 60%),
+        radial-gradient(circle at 70% 60%, rgba(147, 197, 253, 0.05), transparent 55%),
+        #070d1a;
+    }
+
+    svg#archSvg { width: 100%; min-width: 1080px; height: auto; display: block; }
+
+    /* SVG Icon-First Styling */
+    .lane-bg {
+      fill: rgba(15, 23, 42, 0.42);
+      stroke: rgba(148, 163, 184, 0.12);
+      stroke-width: 1;
+    }
+
+    .lane-title {
+      fill: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .icon-node {
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+
+    .icon-node .icon-plate {
+      fill: #0f1b33;
+      stroke-width: 1.8;
+      transition: all 0.22s ease;
+    }
+
+    .icon-node:hover .icon-plate {
+      fill: #182a4f;
+      transform: scale(1.05);
+      transform-box: fill-box;
+      transform-origin: center;
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.45));
+    }
+
+    .icon-node.selected .icon-plate {
+      fill: #1b315b;
+      stroke-width: 2.8;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.72));
+    }
+
+    .icon-node.dimmed { opacity: 0.18; }
+
+    .icon-ring {
+      fill: none;
+      stroke-width: 1.5;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .icon-node.selected .icon-ring {
+      opacity: 0.9;
+      animation: ringPulse 2s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes ringPulse {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(1.26); opacity: 0; }
+    }
+
+    .icon-label {
+      fill: #f1f5f9;
+      font-size: 11.8px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .icon-sub {
+      fill: #94a3b8;
+      font-size: 9.8px;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+
+    .flow-path {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      opacity: 0.78;
+      transition: opacity 0.25s ease;
+    }
+    .flow-path.dimmed { opacity: 0.10; }
+    .flow-dash { stroke-dasharray: 6 7; animation: dashMove 1.4s linear infinite; }
+    .peak-mode .flow-dash { animation-duration: 0.45s; stroke-width: 2.9; }
+    .paused .flow-dash, .paused .packet-dot { animation-play-state: paused !important; }
+
+    @keyframes dashMove {
+      from { stroke-dashoffset: 26; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding: 10px 20px 14px;
+      background: #070d1a;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-line { width: 22px; height: 3px; border-radius: 99px; }
+
+    /* Inspector Panel */
+    .inspector {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      padding: 20px 24px;
+      background: rgba(11, 19, 36, 0.97);
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 900px) { .inspector { grid-template-columns: 1fr; } }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .inspector-icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(17, 28, 51, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .inspector-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .meta-box {
+      background: rgba(17, 28, 51, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meta-box span { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.06em; }
+    .meta-box strong { font-size: 13px; color: var(--text-primary); }
+
+    .pitch-box {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.10), rgba(167, 139, 250, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pitch-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); }
+    .pitch-box p { font-size: 13.8px; color: var(--text-primary); margin: 0; }
+
+    /* GLOSSARY SECTION */
+    .glossary-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      min-width: 280px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .gloss-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .gloss-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.38);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .gloss-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .gloss-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(6, 11, 22, 0.78);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .gloss-body {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 8px;
+    }
+
+    .gloss-body strong { color: var(--text-primary); }
+
+    .analogy-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12.6px;
+      color: #a7f3d0;
+    }
+
+    .gloss-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.10);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .locate-btn {
+      background: transparent;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .locate-btn:hover { background: rgba(56, 189, 248, 0.16); }
+
+    /* Tables & Tabs */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th {
+      background: rgba(6, 11, 22, 0.72);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+    td code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--cyan); color: var(--cyan); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeUp 0.28s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Star Schema */
+    .star-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 16px; align-items: center; }
+    @media (max-width: 960px) { .star-grid { grid-template-columns: 1fr; } }
+    .schema-box {
+      background: rgba(6, 11, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .schema-box.fact {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(155deg, rgba(251, 191, 36, 0.10), rgba(17, 28, 51, 0.92));
+    }
+    .schema-box.dim { border-color: rgba(147, 197, 253, 0.35); }
+    .schema-title {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .schema-cols { font-size: 12.2px; color: var(--text-secondary); list-style: none; }
+    .schema-cols li { padding: 2px 0; }
+
+    /* Cost Cards & Timeline */
+    .cost-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .cost-card {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.10), rgba(17, 28, 51, 0.92));
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .cost-card .big { font-size: 1.6rem; font-weight: 800; color: var(--emerald); }
+    .cost-card .sub { font-size: 12px; color: var(--text-secondary); }
+
+    .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .step-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .step-card.current { border-color: var(--cyan); box-shadow: 0 0 24px rgba(56, 189, 248, 0.14); }
+    .step-card ul { margin-top: 10px; padding-left: 18px; color: var(--text-secondary); font-size: 13.5px; }
+    .step-card li { margin-bottom: 5px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SHARED OFFICIAL SERVICE SVG ICON LIBRARY (100% offline & GitHub Pages safe) -->
+  <svg width="0" height="0" style="position:absolute; visibility:hidden;" aria-hidden="true">
+    <defs>
+      <!-- 1. PaySim / Mobile Banking -->
+      <symbol id="ico-paysim" viewBox="0 0 48 48">
+        <rect x="12" y="5" width="24" height="38" rx="5" fill="#1E293B" stroke="#38BDF8" stroke-width="2.4"/>
+        <rect x="16" y="10" width="16" height="24" rx="2" fill="#0EA5E9" opacity="0.22"/>
+        <circle cx="24" cy="38.5" r="1.8" fill="#38BDF8"/>
+        <path d="M18 22h12M25 17l5 5-5 5" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="36" cy="12" r="5" fill="#F43F5E"/>
+        <text x="36" y="15" text-anchor="middle" fill="#fff" font-size="8" font-weight="800">$</text>
+      </symbol>
+
+      <!-- 2. ATMs / IoT Telemetry -->
+      <symbol id="ico-iot" viewBox="0 0 48 48">
+        <rect x="8" y="12" width="32" height="10" rx="3" fill="#1E293B" stroke="#38BDF8" stroke-width="2.2"/>
+        <rect x="8" y="26" width="32" height="10" rx="3" fill="#1E293B" stroke="#38BDF8" stroke-width="2.2"/>
+        <circle cx="14" cy="17" r="2" fill="#10B981"/>
+        <circle cx="14" cy="31" r="2" fill="#F59E0B"/>
+        <line x1="20" y1="17" x2="34" y2="17" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+        <line x1="20" y1="31" x2="34" y2="31" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+        <path d="M17 7c4-3 10-3 14 0M20 42c2.5 2 5.5 2 8 0" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </symbol>
+
+      <!-- 3. Official Google Drive Logo -->
+      <symbol id="ico-gdrive" viewBox="0 0 48 48">
+        <polygon points="17.5,7 30.5,7 43,29 30,29" fill="#FFBA00"/>
+        <polygon points="5,29 17.5,7 24,18.5 11.5,40.5" fill="#00AC47"/>
+        <polygon points="11.5,40.5 18,29 43,29 36.5,40.5" fill="#2684FC"/>
+        <polygon points="17.5,7 24,18.5 30.5,7" fill="#00832D" opacity="0.5"/>
+        <polygon points="30,29 36.5,40.5 43,29" fill="#EA4335"/>
+        <polygon points="5,29 11.5,40.5 18,29" fill="#0066DA"/>
+      </symbol>
+
+      <!-- 4. SEC + Google Trends + EDI (Public Financial Datasets) -->
+      <symbol id="ico-public" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="18" fill="#0F172A" stroke="#10B981" stroke-width="2.2"/>
+        <ellipse cx="24" cy="24" rx="9" ry="18" fill="none" stroke="#10B981" stroke-width="1.5" opacity="0.6"/>
+        <line x1="6" y1="24" x2="42" y2="24" stroke="#10B981" stroke-width="1.5" opacity="0.6"/>
+        <polyline points="12,30 19,22 25,26 35,14" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="35" cy="14" r="2.6" fill="#FBBF24"/>
+      </symbol>
+
+      <!-- 5. Official Google Cloud Pub/Sub Icon -->
+      <symbol id="ico-pubsub" viewBox="0 0 48 48">
+        <g stroke="#669DF6" stroke-width="2.4">
+          <line x1="24" y1="24" x2="24" y2="9"/>
+          <line x1="24" y1="24" x2="37" y2="16.5"/>
+          <line x1="24" y1="24" x2="37" y2="31.5"/>
+          <line x1="24" y1="24" x2="24" y2="39"/>
+          <line x1="24" y1="24" x2="11" y2="31.5"/>
+          <line x1="24" y1="24" x2="11" y2="16.5"/>
+        </g>
+        <circle cx="24" cy="9" r="3.8" fill="#AECBFA"/>
+        <circle cx="37" cy="16.5" r="3.8" fill="#4285F4"/>
+        <circle cx="37" cy="31.5" r="3.8" fill="#AECBFA"/>
+        <circle cx="24" cy="39" r="3.8" fill="#4285F4"/>
+        <circle cx="11" cy="31.5" r="3.8" fill="#AECBFA"/>
+        <circle cx="11" cy="16.5" r="3.8" fill="#4285F4"/>
+        <circle cx="24" cy="24" r="6.8" fill="#4285F4" stroke="#AECBFA" stroke-width="1.6"/>
+      </symbol>
+
+      <!-- 6. Official Google Cloud Run Icon -->
+      <symbol id="ico-cloudrun" viewBox="0 0 48 48">
+        <polygon points="10,8 22,24 10,40 18,40 30,24 18,8" fill="#AECBFA"/>
+        <polygon points="22,8 34,24 22,40 30,40 42,24 30,8" fill="#4285F4"/>
+        <polygon points="6,17 13,24 6,31 11,31 18,24 11,17" fill="#669DF6"/>
+      </symbol>
+
+      <!-- 7. Official BigQuery Analytics Hub Icon -->
+      <symbol id="ico-analyticshub" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="15" fill="none" stroke="#4285F4" stroke-width="2.6" stroke-dasharray="6 4"/>
+        <circle cx="24" cy="11" r="4.5" fill="#AECBFA"/>
+        <circle cx="13" cy="31" r="4.5" fill="#669DF6"/>
+        <circle cx="35" cy="31" r="4.5" fill="#4285F4"/>
+        <polygon points="24,18 29,27 19,27" fill="#4285F4"/>
+        <circle cx="24" cy="24" r="4.2" fill="#E8F0FE"/>
+      </symbol>
+
+      <!-- 8. Official Google Cloud Dataflow / Apache Beam Icon -->
+      <symbol id="ico-dataflow" viewBox="0 0 48 48">
+        <path d="M24 10 L13 24 L24 38 L35 24 Z" fill="none" stroke="#669DF6" stroke-width="3"/>
+        <line x1="13" y1="24" x2="35" y2="24" stroke="#AECBFA" stroke-width="2.4"/>
+        <circle cx="24" cy="10" r="4.8" fill="#4285F4"/>
+        <circle cx="24" cy="38" r="4.8" fill="#4285F4"/>
+        <circle cx="13" cy="24" r="4.8" fill="#AECBFA"/>
+        <circle cx="35" cy="24" r="4.8" fill="#669DF6"/>
+        <circle cx="24" cy="24" r="3.4" fill="#F59E0B"/>
+      </symbol>
+
+      <!-- 9. Official Apache Spark / Dataproc Serverless Icon -->
+      <symbol id="ico-dataproc" viewBox="0 0 48 48">
+        <path d="M26 6 L29.5 18.5 L42 15 L33 25 L41 35 L28 31.5 L22 43 L20.5 30 L8 29 L18.5 21.5 L14 9.5 L24 17 Z" fill="#E25A1C"/>
+        <circle cx="25" cy="24" r="5" fill="#FDBA74"/>
+        <circle cx="39" cy="11" r="4.5" fill="#4285F4"/>
+      </symbol>
+
+      <!-- 10. Official Google BigQuery Icon -->
+      <symbol id="ico-bigquery" viewBox="0 0 48 48">
+        <circle cx="21.5" cy="21.5" r="14.5" fill="#172554" stroke="#4285F4" stroke-width="3.6"/>
+        <rect x="14.5" y="22" width="3.5" height="7" rx="1" fill="#AECBFA"/>
+        <rect x="19.8" y="16.5" width="3.5" height="12.5" rx="1" fill="#669DF6"/>
+        <rect x="25.1" y="19.5" width="3.5" height="9.5" rx="1" fill="#4285F4"/>
+        <line x1="32" y1="32" x2="42" y2="42" stroke="#669DF6" stroke-width="5.2" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- 11. Official Redis / Memorystore Icon -->
+      <symbol id="ico-redis" viewBox="0 0 48 48">
+        <polygon points="24,25 42,32 24,40 6,32" fill="#991B1B"/>
+        <polygon points="24,18 42,25 24,33 6,25" fill="#B91C1C"/>
+        <polygon points="24,10 42,18 24,26 6,18" fill="#DC2626"/>
+        <polygon points="24,13 26.5,16.5 24,18.5 21.5,16.5" fill="#FFFFFF"/>
+        <circle cx="16.5" cy="18.2" r="2.2" fill="#FFFFFF"/>
+        <rect x="29" y="16.2" width="4.4" height="3.6" rx="0.6" fill="#FFFFFF"/>
+        <polygon points="24,20.5 26.8,23.5 21.2,23.5" fill="#FFFFFF"/>
+      </symbol>
+
+      <!-- 12. Official Google Cloud Storage (GCS) Icon -->
+      <symbol id="ico-gcs" viewBox="0 0 48 48">
+        <rect x="6" y="9" width="36" height="12" rx="2.5" fill="#4285F4"/>
+        <rect x="6" y="9" width="7" height="12" rx="2" fill="#669DF6"/>
+        <rect x="16" y="13.5" width="13" height="3" rx="1" fill="#FFFFFF"/>
+        <circle cx="35.5" cy="15" r="2.3" fill="#FFFFFF"/>
+
+        <rect x="6" y="27" width="36" height="12" rx="2.5" fill="#4285F4"/>
+        <rect x="6" y="27" width="7" height="12" rx="2" fill="#669DF6"/>
+        <rect x="16" y="31.5" width="13" height="3" rx="1" fill="#FFFFFF"/>
+        <circle cx="35.5" cy="33" r="2.3" fill="#FFFFFF"/>
+      </symbol>
+
+      <!-- 13. Official Apache Iceberg Logo -->
+      <symbol id="ico-iceberg" viewBox="0 0 48 48">
+        <!-- Above waterline -->
+        <polygon points="24,5 37,22 11,22" fill="#E0F2FE"/>
+        <polygon points="24,5 37,22 26,22" fill="#7DD3FC"/>
+        <polygon points="11,22 18,14 23,22" fill="#BAE6FD"/>
+        <!-- Waterline -->
+        <line x1="5" y1="23.5" x2="43" y2="23.5" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+        <!-- Below waterline (deep faceted iceberg) -->
+        <polygon points="9,25.5 39,25.5 31,42 16,40" fill="#0284C7"/>
+        <polygon points="24,25.5 39,25.5 31,42 23,41" fill="#0369A1"/>
+        <polygon points="14,25.5 24,25.5 20,38" fill="#38BDF8" opacity="0.65"/>
+      </symbol>
+
+      <!-- 14. Official FastAPI Logo -->
+      <symbol id="ico-fastapi" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="19" fill="#009688"/>
+        <polygon points="26,9 14,26 23,26 21,39 34,21 25,21" fill="#FFFFFF"/>
+      </symbol>
+
+      <!-- 15. Official Looker Studio Icon -->
+      <symbol id="ico-looker" viewBox="0 0 48 48">
+        <circle cx="30" cy="24" r="10.5" fill="none" stroke="#4285F4" stroke-width="4.5"/>
+        <circle cx="15" cy="16" r="5" fill="#669DF6"/>
+        <circle cx="15" cy="32" r="5" fill="#1A73E8"/>
+        <rect x="8" y="21.8" width="12" height="4.4" rx="2.2" fill="#AECBFA"/>
+      </symbol>
+
+      <!-- 16. Official HashiCorp Terraform Logo -->
+      <symbol id="ico-terraform" viewBox="0 0 48 48">
+        <polygon points="18.5,6 30,12.6 30,25.6 18.5,19" fill="#7B42BC"/>
+        <polygon points="31.8,13.6 43,7 43,20 31.8,26.6" fill="#5C4EE5"/>
+        <polygon points="5,13.6 16.5,20.2 16.5,33.2 5,26.6" fill="#7B42BC"/>
+        <polygon points="18.5,21.4 30,28 30,41 18.5,34.4" fill="#7B42BC"/>
+      </symbol>
+
+      <!-- 17. Official Google Cloud Workflows Icon -->
+      <symbol id="ico-workflows" viewBox="0 0 48 48">
+        <path d="M12 13 H34 M24 13 V35 M24 35 H36 M24 24 H12" stroke="#AECBFA" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <rect x="7" y="8" width="10" height="10" rx="2.5" fill="#4285F4"/>
+        <rect x="31" y="8" width="10" height="10" rx="2.5" fill="#669DF6"/>
+        <rect x="7" y="19" width="10" height="10" rx="2.5" fill="#669DF6"/>
+        <rect x="31" y="30" width="10" height="10" rx="2.5" fill="#4285F4"/>
+      </symbol>
+
+      <!-- 18. Official Google Cloud Dataplex Icon -->
+      <symbol id="ico-dataplex" viewBox="0 0 48 48">
+        <polygon points="24,6 39,14.5 24,23 9,14.5" fill="#AECBFA"/>
+        <polygon points="9,23 24,31.5 39,23 39,28.5 24,37 9,28.5" fill="#669DF6"/>
+        <polygon points="9,32 24,40.5 39,32 39,36.5 24,45 9,36.5" fill="#4285F4"/>
+      </symbol>
+
+      <!-- 19. Official GCP Security (Cloud DLP + IAM + KMS) -->
+      <symbol id="ico-security" viewBox="0 0 48 48">
+        <path d="M24 5 L39 11 V23 C39 33 32.5 40 24 43 C15.5 40 9 33 9 23 V11 Z" fill="#1E3A8A" stroke="#4285F4" stroke-width="2.4"/>
+        <circle cx="24" cy="21" r="4.5" fill="none" stroke="#34D399" stroke-width="2.6"/>
+        <path d="M24 25.5 V33 M24 30 H28" stroke="#34D399" stroke-width="2.6" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#inicio" class="brand">
+        <div class="brand-logo">LB</div>
+        <div>
+          <span class="brand-title">Lumina Bank • Data Lakehouse</span>
+          <span class="brand-sub">DataBank Metropolitan | Enterprise Data Platform</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#negocio">Negocio</a>
+        <a href="#arquitectura" class="active">Arquitectura Visual</a>
+        <a href="#glosario">Glosario de Servicios</a>
+        <a href="#integracion">Integración &amp; Estrella</a>
+        <a href="#stack">Stack &amp; Storage</a>
+        <a href="#costos">Escalabilidad &amp; Costos</a>
+        <a href="#resiliencia">DRP &amp; Gobierno</a>
+      </nav>
+      <div class="badge-pill">
+        <span class="pulse-dot"></span>
+        Blueprint v1.0 • Lakehouse Medallion
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section id="inicio" class="hero">
+      <span class="section-tag">DataBank Metropolitan • Iniciativa Financiera Lumina • Portafolio de Arquitectura</span>
+      <h1><span class="gradient-text">Back-End Inteligente de Datos</span> para Lumina Bank</h1>
+      <p class="lead">
+        Arquitectura <strong>Data Lakehouse con patrón Medallion (Bronze → Silver → Gold)</strong> y capa
+        <strong>Hot In-Memory</strong>, automatizada con <strong>Terraform</strong> sobre Google Cloud Platform y
+        estándares <strong>Open Source (Apache Iceberg, Apache Beam, Apache Spark, FastAPI)</strong> para unificar
+        12 entidades bancarias y más de 9 millones de clientes sin <em>vendor lock-in</em>.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#arquitectura" class="btn btn-primary">Ver Arquitectura con Iconos Animados</a>
+        <a href="#glosario" class="btn btn-ghost">Explorar Glosario de Servicios</a>
+        <a href="#integracion" class="btn btn-ghost">Integración Multifuente &amp; Estrella</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value">9M+ Clientes</div>
+          <div class="kpi-label">Distribuidos en 8 distritos financieros de DataLandia</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">12 Bancos → 1</div>
+          <div class="kpi-label">Plataforma unificada y prevención antifraude compartida</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">&lt; 150 ms</div>
+          <div class="kpi-label">Latencia objetivo en autorización y detección en vivo</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">100% IaC</div>
+          <div class="kpi-label">Terraform + Apache Iceberg (propiedad total de los datos)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. CONTEXTO Y 4 VERTICALES -->
+    <section id="negocio">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">01 • Contexto de Negocio</span>
+          <h2>Desafíos de DataBank Metropolitan y las 4 Verticales de Lumina Bank</h2>
+        </div>
+        <span class="chip chip-violet">RFP Back-End Inteligente • Open Source First</span>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 18px;">
+        <div class="card">
+          <span class="chip chip-rose">Dolor Actual</span>
+          <h3 style="margin-top: 10px;">Fragmentación y Congestión</h3>
+          <p>12 bancos desconectados que no comparten alertas de fraude ni perfiles de riesgo, sufriendo alta latencia en días de pago y cierres de mes.</p>
+        </div>
+        <div class="card">
+          <span class="chip chip-amber">Brecha Operativa</span>
+          <h3 style="margin-top: 10px;">Última Milla y Demografía</h3>
+          <p>El 89% de los clientes vive o trabaja a &lt;8 km de una oficina/cajero, pero sin integración multimodal entre atención humana y banca digital hiperpersonalizada.</p>
+        </div>
+        <div class="card">
+          <span class="chip chip-emerald">Principio de Diseño</span>
+          <h3 style="margin-top: 10px;">Soberanía de Datos + Open Source</h3>
+          <p>El Front-End está desacoplado. Este Back-End prioriza <strong>tecnologías de código abierto</strong> y garantiza que <strong>Lumina Bank mantenga la propiedad total de sus datos</strong>.</p>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <span class="chip chip-cyan">Vertical I • Streaming (ms)</span>
+          <h3 style="margin-top: 10px;">Decisiones en Tiempo Real</h3>
+          <p>Autorización de transacciones, detección de fraude, saldos/límites al instante y geolocalización.</p>
+          <p style="margin-top: 10px; font-size: 12px; color: var(--cyan);"><strong>Fuente:</strong> PaySim (Banca Móvil)</p>
+        </div>
+        <div class="card">
+          <span class="chip chip-emerald">Vertical II • Batch Diario</span>
+          <h3 style="margin-top: 10px;">Planes Diarios de Liquidez</h3>
+          <p>Predicción diaria de efectivo por distrito cruzando mercados, ferias/festivos y búsquedas financieras.</p>
+          <p style="margin-top: 10px; font-size: 12px; color: var(--emerald);"><strong>Fuentes:</strong> Google Trends + EDI + Google Drive + PaySim</p>
+        </div>
+        <div class="card">
+          <span class="chip chip-amber">Vertical III • OLAP / BI</span>
+          <h3 style="margin-top: 10px;">Informes Operativos</h3>
+          <p>Tiempos de aprobación, costo operativo por transacción, ingresos y benchmark contra banca tradicional.</p>
+          <p style="margin-top: 10px; font-size: 12px; color: var(--amber);"><strong>Fuentes:</strong> SEC Public Dataset + PaySim</p>
+        </div>
+        <div class="card">
+          <span class="chip chip-violet">Vertical IV • Híbrido</span>
+          <h3 style="margin-top: 10px;">Salud e Infraestructura</h3>
+          <p>Monitoreo predictivo de servidores/cajeros y detección de rutas congestionadas para nuevas oficinas o nodos.</p>
+          <p style="margin-top: 10px; font-size: 12px; color: var(--violet);"><strong>Fuentes:</strong> Telemetría IoT + PaySim + Maestro Drive</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ARQUITECTURA VISUAL CON ICONOS OFICIALES ANIMADOS -->
+    <section id="arquitectura">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">02 • Blueprint End-to-End</span>
+          <h2>Arquitectura Visual Data Lakehouse Medallion (Iconos Oficiales)</h2>
+        </div>
+        <span class="chip chip-cyan">Haz clic en cualquier icono para inspeccionar su función</span>
+      </div>
+
+      <div class="arch-shell" id="archShell">
+        <!-- Toolbar -->
+        <div class="arch-toolbar">
+          <div class="control-group">
+            <button class="ctrl-btn active" id="btnNormal" onclick="setTrafficMode('normal')">Día Normal (1,200 TPS)</button>
+            <button class="ctrl-btn" id="btnPeak" onclick="setTrafficMode('peak')">Simular Pico Cyber Monday / Día de Pago (15,000 TPS)</button>
+          </div>
+          <div class="control-group">
+            <button class="ctrl-btn active" data-filter="all" onclick="setFlowFilter('all', this)">Todos</button>
+            <button class="ctrl-btn" data-filter="streaming" onclick="setFlowFilter('streaming', this)">Streaming</button>
+            <button class="ctrl-btn" data-filter="batch" onclick="setFlowFilter('batch', this)">Batch / Lakehouse</button>
+            <button class="ctrl-btn" data-filter="gov" onclick="setFlowFilter('gov', this)">IaC &amp; Gobierno</button>
+            <button class="ctrl-btn" id="btnPause" onclick="togglePause()">Pausar</button>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Bar -->
+        <div class="live-telemetry">
+          <div class="tele-item">
+            <span class="tele-label">Escenario Activo</span>
+            <span class="tele-val" id="telMode">Operación Normal</span>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">Throughput Pub/Sub</span>
+            <span class="tele-val" id="telTps">1,200 msg/s</span>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">Workers Dataflow (Auto)</span>
+            <span class="tele-val" id="telWorkers">2 workers</span>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">Latencia Hot (Redis)</span>
+            <span class="tele-val" id="telRedis">4.2 ms P99</span>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">Cloud Run (FastAPI)</span>
+            <span class="tele-val" id="telRun">2 instancias</span>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">Pérdida de Eventos</span>
+            <span class="tele-val" style="color: var(--emerald);">0.00% (At-least-once)</span>
+          </div>
+        </div>
+
+        <!-- Animated Icon-First SVG Canvas -->
+        <div class="svg-wrap">
+          <svg id="archSvg" viewBox="0 0 1280 675" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquitectura Visual Data Lakehouse Medallion con Iconos Oficiales">
+            <defs>
+              <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+              <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" /></marker>
+              <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" /></marker>
+              <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+              <marker id="arrowSilver" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#93c5fd" /></marker>
+              <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+              <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+
+            <!-- 5 Minimal Column Zones -->
+            <rect class="lane-bg" x="14" y="14" width="184" height="500" rx="16" />
+            <text class="lane-title" x="106" y="38" text-anchor="middle">1. ORÍGENES</text>
+
+            <rect class="lane-bg" x="214" y="14" width="196" height="500" rx="16" />
+            <text class="lane-title" x="312" y="38" text-anchor="middle">2. INGESTA</text>
+
+            <rect class="lane-bg" x="426" y="14" width="212" height="500" rx="16" />
+            <text class="lane-title" x="532" y="38" text-anchor="middle">3. PROCESAMIENTO</text>
+
+            <rect class="lane-bg" x="654" y="14" width="398" height="500" rx="16" />
+            <text class="lane-title" x="853" y="38" text-anchor="middle">4. HOT + LAKEHOUSE (MEDALLION)</text>
+
+            <rect class="lane-bg" x="1068" y="14" width="198" height="500" rx="16" />
+            <text class="lane-title" x="1167" y="38" text-anchor="middle">5. EXPOSICIÓN</text>
+
+            <!-- Soft Medallion Zone Halos inside Column 4 (no text boxes, just clean zone tint) -->
+            <rect x="674" y="54" width="358" height="114" rx="14" fill="rgba(244, 63, 94, 0.06)" stroke="rgba(244, 63, 94, 0.25)" stroke-dasharray="4 4" />
+            <text x="690" y="73" fill="#fb7185" font-size="9.5" font-weight="700" letter-spacing="1">HOT • IN-MEMORY (&lt;10 ms)</text>
+
+            <rect x="674" y="182" width="358" height="316" rx="14" fill="rgba(147, 197, 253, 0.05)" stroke="rgba(147, 197, 253, 0.24)" stroke-dasharray="5 5" />
+            <text x="690" y="201" fill="#93c5fd" font-size="9.5" font-weight="700" letter-spacing="1">DATA LAKEHOUSE MEDALLION (BRONZE → SILVER → GOLD)</text>
+
+            <!-- Medallion step zone pills -->
+            <rect x="688" y="216" width="102" height="22" rx="11" fill="rgba(245, 158, 11, 0.16)" stroke="rgba(245, 158, 11, 0.4)" />
+            <text x="739" y="230.5" fill="#fbbf24" font-size="9.2" font-weight="800" text-anchor="middle">BRONZE</text>
+
+            <rect x="802" y="216" width="102" height="22" rx="11" fill="rgba(147, 197, 253, 0.16)" stroke="rgba(147, 197, 253, 0.45)" />
+            <text x="853" y="230.5" fill="#93c5fd" font-size="9.2" font-weight="800" text-anchor="middle">SILVER</text>
+
+            <rect x="916" y="216" width="102" height="22" rx="11" fill="rgba(251, 191, 36, 0.18)" stroke="rgba(251, 191, 36, 0.5)" />
+            <text x="967" y="230.5" fill="#fde047" font-size="9.2" font-weight="800" text-anchor="middle">GOLD</text>
+
+            <!-- CONNECTION PATHS (Icon to Icon) -->
+            <!-- PaySim -> Pub/Sub -->
+            <path id="p_paysim_pubsub" class="flow-path flow-dash" data-flow="streaming" d="M 140 104 C 200 104, 212 138, 274 138" stroke="#38bdf8" marker-end="url(#arrowCyan)" />
+            <!-- IoT -> Pub/Sub -->
+            <path id="p_iot_pubsub" class="flow-path flow-dash" data-flow="streaming" d="M 140 210 C 200 210, 212 156, 274 156" stroke="#38bdf8" marker-end="url(#arrowCyan)" />
+            <!-- Pub/Sub -> Dataflow -->
+            <path id="p_pubsub_df" class="flow-path flow-dash" data-flow="streaming" d="M 350 146 L 494 146" stroke="#38bdf8" marker-end="url(#arrowCyan)" />
+            <!-- Dataflow -> Redis HOT -->
+            <path id="p_df_redis" class="flow-path flow-dash" data-flow="streaming" d="M 570 132 C 640 132, 700 112, 815 112" stroke="#f43f5e" marker-end="url(#arrowRose)" />
+            <!-- Dataflow -> Bronze GCS -->
+            <path id="p_df_bronze" class="flow-path flow-dash" data-flow="streaming" d="M 570 162 C 632 162, 650 288, 700 288" stroke="#f59e0b" marker-end="url(#arrowAmber)" />
+            <!-- Redis -> FastAPI -->
+            <path id="p_redis_api" class="flow-path flow-dash" data-flow="streaming" d="M 891 112 C 980 112, 1020 156, 1129 156" stroke="#f43f5e" marker-end="url(#arrowRose)" />
+
+            <!-- Google Drive -> Cloud Run Jobs -->
+            <path id="p_drive_job" class="flow-path flow-dash" data-flow="batch" d="M 140 326 L 274 326" stroke="#10b981" marker-end="url(#arrowEmerald)" />
+            <!-- Cloud Run Jobs -> Bronze GCS -->
+            <path id="p_job_bronze" class="flow-path flow-dash" data-flow="batch" d="M 350 318 C 460 285, 595 304, 700 304" stroke="#f59e0b" marker-end="url(#arrowAmber)" />
+            <!-- Public Datasets -> Analytics Hub -->
+            <path id="p_ext_hub" class="flow-path flow-dash" data-flow="batch" d="M 140 436 L 274 436" stroke="#10b981" marker-end="url(#arrowEmerald)" />
+            <!-- Analytics Hub -> Dataproc Spark -->
+            <path id="p_hub_spark" class="flow-path flow-dash" data-flow="batch" d="M 350 424 C 415 424, 430 340, 494 340" stroke="#10b981" marker-end="url(#arrowEmerald)" />
+            <!-- Analytics Hub -> BigQuery SQL -->
+            <path id="p_hub_bqsql" class="flow-path flow-dash" data-flow="batch" d="M 350 444 L 494 444" stroke="#10b981" marker-end="url(#arrowEmerald)" />
+
+            <!-- Bronze GCS -> Dataproc Spark -> Silver Iceberg -->
+            <path id="p_bronze_spark" class="flow-path flow-dash" data-flow="batch" d="M 702 326 C 646 326, 626 326, 572 326" stroke="#f59e0b" marker-end="url(#arrowAmber)" />
+            <path id="p_spark_silver" class="flow-path flow-dash" data-flow="batch" d="M 570 356 C 655 385, 765 375, 818 338" stroke="#93c5fd" marker-end="url(#arrowSilver)" />
+
+            <!-- Horizontal Medallion flow: Bronze -> Silver -> Gold -->
+            <path id="p_bronze_silver" class="flow-path flow-dash" data-flow="batch" d="M 776 304 L 814 304" stroke="#93c5fd" marker-end="url(#arrowSilver)" />
+            <path id="p_silver_gold" class="flow-path flow-dash" data-flow="batch" d="M 890 304 L 928 304" stroke="#fbbf24" marker-end="url(#arrowGold)" />
+
+            <!-- BigQuery SQL -> Gold -->
+            <path id="p_bqsql_gold" class="flow-path flow-dash" data-flow="batch" d="M 570 448 C 720 468, 920 446, 966 346" stroke="#fbbf24" marker-end="url(#arrowGold)" />
+
+            <!-- Gold -> FastAPI & Looker Studio -->
+            <path id="p_gold_api" class="flow-path flow-dash" data-flow="batch" d="M 1004 290 C 1068 290, 1072 182, 1129 182" stroke="#fbbf24" marker-end="url(#arrowGold)" />
+            <path id="p_gold_looker" class="flow-path flow-dash" data-flow="batch" d="M 1004 322 C 1068 322, 1072 384, 1129 384" stroke="#fbbf24" marker-end="url(#arrowGold)" />
+
+            <!-- ANIMATED GLOWING PACKETS -->
+            <g id="packetLayer" filter="url(#glowSoft)">
+              <circle class="packet-dot" data-flow="streaming" r="4.5" fill="#38bdf8"><animateMotion dur="2.0s" repeatCount="indefinite"><mpath href="#p_paysim_pubsub" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="streaming" r="4" fill="#38bdf8"><animateMotion dur="2.5s" begin="0.7s" repeatCount="indefinite"><mpath href="#p_iot_pubsub" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="streaming" r="4.8" fill="#38bdf8"><animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#p_pubsub_df" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="streaming" r="5" fill="#f43f5e"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#p_df_redis" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="streaming" r="5" fill="#f43f5e"><animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite"><mpath href="#p_redis_api" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="streaming" r="4.3" fill="#f59e0b"><animateMotion dur="2.2s" begin="0.3s" repeatCount="indefinite"><mpath href="#p_df_bronze" /></animateMotion></circle>
+
+              <circle class="packet-dot" data-flow="batch" r="4.3" fill="#10b981"><animateMotion dur="2.7s" repeatCount="indefinite"><mpath href="#p_drive_job" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.3" fill="#f59e0b"><animateMotion dur="3.3s" begin="0.5s" repeatCount="indefinite"><mpath href="#p_job_bronze" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.3" fill="#10b981"><animateMotion dur="2.8s" begin="0.2s" repeatCount="indefinite"><mpath href="#p_ext_hub" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.3" fill="#10b981"><animateMotion dur="2.7s" begin="0.8s" repeatCount="indefinite"><mpath href="#p_hub_spark" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.6" fill="#93c5fd"><animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#p_spark_silver" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.2" fill="#93c5fd"><animateMotion dur="1.6s" begin="0.3s" repeatCount="indefinite"><mpath href="#p_bronze_silver" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.4" fill="#fbbf24"><animateMotion dur="1.6s" begin="0.9s" repeatCount="indefinite"><mpath href="#p_silver_gold" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.4" fill="#fbbf24"><animateMotion dur="3.1s" begin="0.6s" repeatCount="indefinite"><mpath href="#p_bqsql_gold" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.6" fill="#fbbf24"><animateMotion dur="2.6s" begin="0.3s" repeatCount="indefinite"><mpath href="#p_gold_looker" /></animateMotion></circle>
+              <circle class="packet-dot" data-flow="batch" r="4.4" fill="#fbbf24"><animateMotion dur="2.9s" begin="1.1s" repeatCount="indefinite"><mpath href="#p_gold_api" /></animateMotion></circle>
+            </g>
+
+            <!-- ========== ICON NODES (COLUMN 1: ORÍGENES) ========== -->
+            <g class="icon-node" data-id="paysim" data-flow="streaming" onclick="selectNode('paysim')">
+              <rect class="icon-ring" x="68" y="66" width="72" height="72" rx="18" stroke="#38bdf8"/>
+              <rect class="icon-plate" x="72" y="70" width="64" height="64" rx="16" stroke="#38bdf8"/>
+              <use href="#ico-paysim" x="82" y="80" width="44" height="44"/>
+              <text class="icon-label" x="104" y="150">PaySim</text>
+              <text class="icon-sub" x="104" y="163">Banca Móvil</text>
+            </g>
+
+            <g class="icon-node" data-id="iot" data-flow="streaming" onclick="selectNode('iot')">
+              <rect class="icon-ring" x="68" y="172" width="72" height="72" rx="18" stroke="#38bdf8"/>
+              <rect class="icon-plate" x="72" y="176" width="64" height="64" rx="16" stroke="#38bdf8"/>
+              <use href="#ico-iot" x="82" y="186" width="44" height="44"/>
+              <text class="icon-label" x="104" y="256">Cajeros IoT</text>
+              <text class="icon-sub" x="104" y="269">Telemetría</text>
+            </g>
+
+            <g class="icon-node" data-id="gdrive" data-flow="batch" onclick="selectNode('gdrive')">
+              <rect class="icon-ring" x="68" y="290" width="72" height="72" rx="18" stroke="#10b981"/>
+              <rect class="icon-plate" x="72" y="294" width="64" height="64" rx="16" stroke="#10b981"/>
+              <use href="#ico-gdrive" x="82" y="304" width="44" height="44"/>
+              <text class="icon-label" x="104" y="374">Google Drive</text>
+              <text class="icon-sub" x="104" y="387">Eventos / Maestros</text>
+            </g>
+
+            <g class="icon-node" data-id="public_ds" data-flow="batch" onclick="selectNode('public_ds')">
+              <rect class="icon-ring" x="68" y="400" width="72" height="72" rx="18" stroke="#10b981"/>
+              <rect class="icon-plate" x="72" y="404" width="64" height="64" rx="16" stroke="#10b981"/>
+              <use href="#ico-public" x="82" y="414" width="44" height="44"/>
+              <text class="icon-label" x="104" y="484">SEC • Trends • EDI</text>
+              <text class="icon-sub" x="104" y="497">Datos Mercado</text>
+            </g>
+
+            <!-- ========== ICON NODES (COLUMN 2: INGESTA) ========== -->
+            <g class="icon-node" data-id="pubsub" data-flow="streaming" onclick="selectNode('pubsub')">
+              <rect class="icon-ring" x="276" y="110" width="72" height="72" rx="18" stroke="#38bdf8"/>
+              <rect class="icon-plate" x="280" y="114" width="64" height="64" rx="16" stroke="#38bdf8"/>
+              <use href="#ico-pubsub" x="290" y="124" width="44" height="44"/>
+              <text class="icon-label" x="312" y="194">Cloud Pub/Sub</text>
+              <text class="icon-sub" x="312" y="207">Streaming Bus</text>
+            </g>
+
+            <g class="icon-node" data-id="runjob" data-flow="batch" onclick="selectNode('runjob')">
+              <rect class="icon-ring" x="276" y="290" width="72" height="72" rx="18" stroke="#10b981"/>
+              <rect class="icon-plate" x="280" y="294" width="64" height="64" rx="16" stroke="#10b981"/>
+              <use href="#ico-cloudrun" x="290" y="304" width="44" height="44"/>
+              <text class="icon-label" x="312" y="374">Cloud Run Jobs</text>
+              <text class="icon-sub" x="312" y="387">Ingesta Drive</text>
+            </g>
+
+            <g class="icon-node" data-id="analyticshub" data-flow="batch" onclick="selectNode('analyticshub')">
+              <rect class="icon-ring" x="276" y="400" width="72" height="72" rx="18" stroke="#10b981"/>
+              <rect class="icon-plate" x="280" y="404" width="64" height="64" rx="16" stroke="#10b981"/>
+              <use href="#ico-analyticshub" x="290" y="414" width="44" height="44"/>
+              <text class="icon-label" x="312" y="484">Analytics Hub</text>
+              <text class="icon-sub" x="312" y="497">Zero-Copy</text>
+            </g>
+
+            <!-- ========== ICON NODES (COLUMN 3: PROCESAMIENTO) ========== -->
+            <g class="icon-node" data-id="dataflow" data-flow="streaming" onclick="selectNode('dataflow')">
+              <rect class="icon-ring" x="496" y="110" width="72" height="72" rx="18" stroke="#38bdf8"/>
+              <rect class="icon-plate" x="500" y="114" width="64" height="64" rx="16" stroke="#38bdf8"/>
+              <use href="#ico-dataflow" x="510" y="124" width="44" height="44"/>
+              <text class="icon-label" x="532" y="194">Cloud Dataflow</text>
+              <text class="icon-sub" x="532" y="207">Apache Beam</text>
+            </g>
+
+            <g class="icon-node" data-id="dataproc" data-flow="batch" onclick="selectNode('dataproc')">
+              <rect class="icon-ring" x="496" y="304" width="72" height="72" rx="18" stroke="#93c5fd"/>
+              <rect class="icon-plate" x="500" y="308" width="64" height="64" rx="16" stroke="#93c5fd"/>
+              <use href="#ico-dataproc" x="510" y="318" width="44" height="44"/>
+              <text class="icon-label" x="532" y="388">Dataproc Serverless</text>
+              <text class="icon-sub" x="532" y="401">Apache Spark</text>
+            </g>
+
+            <g class="icon-node" data-id="bqsql" data-flow="batch" onclick="selectNode('bqsql')">
+              <rect class="icon-ring" x="496" y="408" width="72" height="72" rx="18" stroke="#fbbf24"/>
+              <rect class="icon-plate" x="500" y="412" width="64" height="64" rx="16" stroke="#fbbf24"/>
+              <use href="#ico-bigquery" x="510" y="422" width="44" height="44"/>
+              <text class="icon-label" x="532" y="492">BigQuery SQL / dbt</text>
+              <text class="icon-sub" x="532" y="505">Modelo Estrella</text>
+            </g>
+
+            <!-- ========== ICON NODES (COLUMN 4: HOT + MEDALLION) ========== -->
+            <g class="icon-node" data-id="redis" data-flow="streaming" onclick="selectNode('redis')">
+              <rect class="icon-ring" x="817" y="76" width="72" height="72" rx="18" stroke="#f43f5e"/>
+              <rect class="icon-plate" x="821" y="80" width="64" height="64" rx="16" stroke="#f43f5e"/>
+              <use href="#ico-redis" x="831" y="90" width="44" height="44"/>
+              <text class="icon-label" x="853" y="159">Memorystore Redis</text>
+            </g>
+
+            <g class="icon-node" data-id="bronze" data-flow="batch" onclick="selectNode('bronze')">
+              <rect class="icon-ring" x="703" y="268" width="72" height="72" rx="18" stroke="#f59e0b"/>
+              <rect class="icon-plate" x="707" y="272" width="64" height="64" rx="16" stroke="#f59e0b"/>
+              <use href="#ico-gcs" x="717" y="282" width="44" height="44"/>
+              <text class="icon-label" x="739" y="354">Cloud Storage</text>
+              <text class="icon-sub" x="739" y="367">Parquet / Avro / CSV</text>
+            </g>
+
+            <g class="icon-node selected" data-id="silver" data-flow="batch" onclick="selectNode('silver')">
+              <rect class="icon-ring" x="817" y="268" width="72" height="72" rx="18" stroke="#93c5fd"/>
+              <rect class="icon-plate" x="821" y="272" width="64" height="64" rx="16" stroke="#93c5fd"/>
+              <use href="#ico-iceberg" x="831" y="282" width="44" height="44"/>
+              <text class="icon-label" x="853" y="354">Apache Iceberg</text>
+              <text class="icon-sub" x="853" y="367">BigLake ACID</text>
+            </g>
+
+            <g class="icon-node" data-id="gold" data-flow="batch" onclick="selectNode('gold')">
+              <rect class="icon-ring" x="931" y="268" width="72" height="72" rx="18" stroke="#fbbf24"/>
+              <rect class="icon-plate" x="935" y="272" width="64" height="64" rx="16" stroke="#fbbf24"/>
+              <use href="#ico-bigquery" x="945" y="282" width="44" height="44"/>
+              <text class="icon-label" x="967" y="354">BigQuery Gold</text>
+              <text class="icon-sub" x="967" y="367">Esquema Estrella</text>
+            </g>
+
+            <!-- ========== ICON NODES (COLUMN 5: EXPOSICIÓN) ========== -->
+            <g class="icon-node" data-id="fastapi" data-flow="streaming" onclick="selectNode('fastapi')">
+              <rect class="icon-ring" x="1131" y="132" width="72" height="72" rx="18" stroke="#f43f5e"/>
+              <rect class="icon-plate" x="1135" y="136" width="64" height="64" rx="16" stroke="#f43f5e"/>
+              <use href="#ico-fastapi" x="1145" y="146" width="44" height="44"/>
+              <text class="icon-label" x="1167" y="216">FastAPI + Cloud Run</text>
+              <text class="icon-sub" x="1167" y="229">APIs Tiempo Real</text>
+            </g>
+
+            <g class="icon-node" data-id="looker" data-flow="batch" onclick="selectNode('looker')">
+              <rect class="icon-ring" x="1131" y="348" width="72" height="72" rx="18" stroke="#fbbf24"/>
+              <rect class="icon-plate" x="1135" y="352" width="64" height="64" rx="16" stroke="#fbbf24"/>
+              <use href="#ico-looker" x="1145" y="362" width="44" height="44"/>
+              <text class="icon-label" x="1167" y="432">Looker Studio</text>
+              <text class="icon-sub" x="1167" y="445">Dashboards BI</text>
+            </g>
+
+            <!-- ========== TRANSVERSAL BAR: IaC, ORQUESTACIÓN & GOBIERNO (ICON-BASED) ========== -->
+            <rect x="14" y="530" width="1252" height="128" rx="16" fill="rgba(167, 139, 250, 0.05)" stroke="rgba(167, 139, 250, 0.25)" />
+            <text x="34" y="553" fill="#c4b5fd" font-size="10.5" font-weight="700" letter-spacing="1.2">CAPA TRANSVERSAL: AUTOMATIZACIÓN IaC • ORQUESTACIÓN • GOBIERNO Y SEGURIDAD (MULTI-REGIÓN DRP)</text>
+
+            <g class="icon-node" data-id="terraform" data-flow="gov" onclick="selectNode('terraform')">
+              <rect class="icon-ring" x="136" y="564" width="64" height="64" rx="16" stroke="#a78bfa"/>
+              <rect class="icon-plate" x="140" y="568" width="56" height="56" rx="14" stroke="#a78bfa"/>
+              <use href="#ico-terraform" x="148" y="576" width="40" height="40"/>
+              <text class="icon-label" x="168" y="642">Terraform (IaC)</text>
+            </g>
+
+            <g class="icon-node" data-id="workflows" data-flow="gov" onclick="selectNode('workflows')">
+              <rect class="icon-ring" x="426" y="564" width="64" height="64" rx="16" stroke="#a78bfa"/>
+              <rect class="icon-plate" x="430" y="568" width="56" height="56" rx="14" stroke="#a78bfa"/>
+              <use href="#ico-workflows" x="438" y="576" width="40" height="40"/>
+              <text class="icon-label" x="458" y="642">Cloud Workflows</text>
+            </g>
+
+            <g class="icon-node" data-id="dataplex" data-flow="gov" onclick="selectNode('dataplex')">
+              <rect class="icon-ring" x="736" y="564" width="64" height="64" rx="16" stroke="#a78bfa"/>
+              <rect class="icon-plate" x="740" y="568" width="56" height="56" rx="14" stroke="#a78bfa"/>
+              <use href="#ico-dataplex" x="748" y="576" width="40" height="40"/>
+              <text class="icon-label" x="768" y="642">Dataplex (Dominios)</text>
+            </g>
+
+            <g class="icon-node" data-id="security" data-flow="gov" onclick="selectNode('security')">
+              <rect class="icon-ring" x="1046" y="564" width="64" height="64" rx="16" stroke="#10b981"/>
+              <rect class="icon-plate" x="1050" y="568" width="56" height="56" rx="14" stroke="#10b981"/>
+              <use href="#ico-security" x="1058" y="576" width="40" height="40"/>
+              <text class="icon-label" x="1078" y="642">DLP • IAM • KMS</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+          <div class="legend-item"><span class="legend-line" style="background: #38bdf8;"></span> Streaming Tiempo Real</div>
+          <div class="legend-item"><span class="legend-line" style="background: #f43f5e;"></span> Ruta Crítica Hot (&lt;10 ms)</div>
+          <div class="legend-item"><span class="legend-line" style="background: #10b981;"></span> Ingesta Batch</div>
+          <div class="legend-item"><span class="legend-line" style="background: #f59e0b;"></span> Bronze (GCS)</div>
+          <div class="legend-item"><span class="legend-line" style="background: #93c5fd;"></span> Silver (Iceberg)</div>
+          <div class="legend-item"><span class="legend-line" style="background: #fbbf24;"></span> Gold (BigQuery)</div>
+        </div>
+
+        <!-- Dynamic Inspector Panel -->
+        <div class="inspector" id="inspectorPanel">
+          <div>
+            <div class="inspector-head">
+              <div class="inspector-icon-badge">
+                <svg width="36" height="36"><use id="insIconUse" href="#ico-iceberg"/></svg>
+              </div>
+              <div>
+                <span class="chip chip-cyan" id="insLayer">CAPA SILVER • DATA LAKEHOUSE</span>
+                <h3 id="insTitle" style="font-size: 1.25rem; margin-top: 4px;">Apache Iceberg + BigLake</h3>
+              </div>
+            </div>
+            <p id="insDesc" style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;"></p>
+            <div class="inspector-meta">
+              <div class="meta-box"><span>Tecnología / Formato</span><strong id="insTech"></strong></div>
+              <div class="meta-box"><span>Verticales Atendidas</span><strong id="insVerticals"></strong></div>
+              <div class="meta-box"><span>Recurso Terraform</span><strong id="insTf"></strong></div>
+              <div class="meta-box"><span>Costo / SLA</span><strong id="insCost"></strong></div>
+            </div>
+          </div>
+          <div class="pitch-box">
+            <div>
+              <h4>Guion rápido para explicarlo</h4>
+              <p id="insPitch" style="margin-top: 8px;"></p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size: 12px; color: var(--text-secondary);">Haz clic en cualquier icono del mapa para cambiar.</span>
+              <a href="#glosario" class="locate-btn" style="text-decoration:none;">Ver glosario completo ↓</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GLOSARIO VISUAL DE SERVICIOS (NUEVA SECCIÓN INTERACTIVA) -->
+    <section id="glosario">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">03 • Guía de Referencia Clara</span>
+          <h2>Glosario Visual: ¿Para Qué Sirve Cada Servicio de la Arquitectura?</h2>
+        </div>
+        <span class="chip chip-emerald">20 servicios explicados en lenguaje claro + analogía práctica</span>
+      </div>
+
+      <div class="glossary-toolbar">
+        <div class="control-group" id="glossFilters">
+          <button class="ctrl-btn active" onclick="filterGlossary('all', this)">Todos (20)</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Orígenes', this)">Orígenes</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Ingesta', this)">Ingesta</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Procesamiento', this)">Procesamiento</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Almacenamiento', this)">Almacenamiento</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Exposición', this)">Exposición</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Transversal', this)">IaC, Orquestación y Gobierno</button>
+        </div>
+        <input type="text" id="glossSearch" class="search-input" placeholder="Buscar servicio (ej. Iceberg, Redis, Terraform)..." oninput="renderGlossary()" />
+      </div>
+
+      <div class="glossary-grid" id="glossaryGrid">
+        <!-- Rendered dynamically from serviceCatalog so icons & definitions stay 100% synced -->
+      </div>
+    </section>
+
+    <!-- 4. INTEGRACIÓN MULTIFUENTE Y MODELO ESTRELLA -->
+    <section id="integracion">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">04 • Integración Multifuente</span>
+          <h2>¿Cómo Conectamos las 6 Fuentes Heterogéneas en el Modelo Estrella?</h2>
+        </div>
+        <span class="chip chip-emerald">Dimensiones Conformadas + Esquema Estrella Gold</span>
+      </div>
+
+      <p class="lead" style="margin-bottom: 20px;">
+        Las fuentes externas (PaySim, Google Trends, EDI, SEC) no comparten una llave primaria natural. En la
+        <strong>Capa Silver (Apache Iceberg)</strong> aplicamos enriquecimiento determinístico apoyado en el catálogo
+        maestro de <strong>Google Drive</strong> para cruzar todo en un <strong>Modelo Estrella</strong> en Gold.
+      </p>
+
+      <div class="table-wrap" style="margin-bottom: 24px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fuente de Datos</th>
+              <th>Velocidad</th>
+              <th>Brecha de Cruce Original</th>
+              <th>Estrategia de Unificación (Silver Iceberg)</th>
+              <th>Llave Conformada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>PaySim</strong></td>
+              <td><span class="chip chip-cyan">Streaming</span></td>
+              <td>Usa <code>step</code> (horas 1..744) sin fecha real ni distrito/banco.</td>
+              <td>Mapear <code>step</code> a calendario real y asignar <code>distrito_id</code> [1..8] y <code>banco_id</code> [1..12] vía hash determinístico de <code>nameOrig</code>.</td>
+              <td><code>fecha_id</code>, <code>hora</code>, <code>distrito_id</code>, <code>banco_id</code></td>
+            </tr>
+            <tr>
+              <td><strong>Google Drive</strong></td>
+              <td><span class="chip chip-emerald">Batch</span></td>
+              <td>Archivos de negocio (ferias, festivos, catálogo de sucursales).</td>
+              <td>Ingesta vía Cloud Run Jobs → validación de esquema → tabla puente de eventos y catálogo geográfico de DataLandia.</td>
+              <td><code>fecha_id</code>, <code>distrito_id</code>, <code>banco_id</code>, <code>terminal_id</code></td>
+            </tr>
+            <tr>
+              <td><strong>Google Trends</strong></td>
+              <td><span class="chip chip-emerald">Batch Diario</span></td>
+              <td>Términos de búsqueda por región/semana sin ID bancario.</td>
+              <td>Filtrar términos financieros (<em>préstamos, ahorro, crédito</em>) y mapear regiones a los 8 distritos de DataLandia.</td>
+              <td><code>fecha_id</code>, <code>distrito_id</code></td>
+            </tr>
+            <tr>
+              <td><strong>EDI</strong></td>
+              <td><span class="chip chip-emerald">Batch Diario</span></td>
+              <td>Precios de acciones/dividendos globales por fecha bursátil.</td>
+              <td>Calcular índices diarios de volatilidad/liquidez del mercado financiero y unir por fecha con la demanda diaria de efectivo.</td>
+              <td><code>fecha_id</code></td>
+            </tr>
+            <tr>
+              <td><strong>SEC Public</strong></td>
+              <td><span class="chip chip-amber">Trimestral</span></td>
+              <td>Estados financieros trimestrales de bancos públicos de EE.UU.</td>
+              <td>Agregar métricas de Lumina Bank por trimestre (ingresos, margen, costo/tx) y comparar contra promedios del sector financiero SEC.</td>
+              <td><code>trimestre_id</code>, <code>sector_id</code></td>
+            </tr>
+            <tr>
+              <td><strong>Logs IoT / Cajeros</strong></td>
+              <td><span class="chip chip-violet">Streaming</span></td>
+              <td>Eventos técnicos (CPU, latencia, caídas) sin contexto financiero.</td>
+              <td>Unir por <code>terminal_id</code> y ventana horaria con picos transaccionales de PaySim para predecir saturación y nuevas oficinas.</td>
+              <td><code>fecha_id</code>, <code>hora</code>, <code>terminal_id</code>, <code>distrito_id</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Visual Star Schema -->
+      <div class="card">
+        <h3 style="margin-bottom: 16px;">Modelo Analítico Estrella en Capa Gold (BigQuery)</h3>
+        <div class="star-grid">
+          <div>
+            <div class="schema-box dim">
+              <div class="schema-title" style="color: var(--silver);">dim_tiempo <span class="chip chip-cyan">DIM</span></div>
+              <ul class="schema-cols">
+                <li><strong>PK:</strong> fecha_id (YYYYMMDD)</li>
+                <li>hora, dia_semana, trimestre_id</li>
+                <li>es_dia_pago, es_cierre_mes</li>
+                <li>evento_feria_flag (Google Drive)</li>
+              </ul>
+            </div>
+            <div class="schema-box dim" style="margin-bottom: 0;">
+              <div class="schema-title" style="color: var(--silver);">dim_distrito_banco <span class="chip chip-cyan">DIM</span></div>
+              <ul class="schema-cols">
+                <li><strong>PK:</strong> distrito_banco_sk</li>
+                <li>distrito_id (1..8), nombre_distrito</li>
+                <li>banco_origen_id (1..12)</li>
+                <li>region_google_trends, poblacion_est</li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <div class="schema-box fact">
+              <div class="schema-title" style="color: var(--gold);">fact_transacciones_fraude <span class="chip chip-amber">FACT • V1/V3</span></div>
+              <ul class="schema-cols">
+                <li><strong>FKs:</strong> fecha_id, distrito_banco_sk, terminal_id</li>
+                <li>monto, tipo_tx, saldo_orig_hash, score_fraude</li>
+                <li>es_fraude_confirmado, latencia_aprob_ms, costo_op_usd</li>
+              </ul>
+            </div>
+            <div class="schema-box fact">
+              <div class="schema-title" style="color: var(--gold);">fact_liquidez_diaria <span class="chip chip-amber">FACT • V2</span></div>
+              <ul class="schema-cols">
+                <li><strong>FKs:</strong> fecha_id, distrito_banco_sk</li>
+                <li>flujo_neto_efectivo, indice_trends_financiero</li>
+                <li>volatilidad_edi, demanda_efectivo_predicha</li>
+              </ul>
+            </div>
+            <div class="schema-box fact" style="margin-bottom: 0;">
+              <div class="schema-title" style="color: var(--gold);">fact_benchmark_sec &amp; fact_salud_infra <span class="chip chip-amber">FACT • V3/V4</span></div>
+              <ul class="schema-cols">
+                <li><strong>V3:</strong> trimestre_id, margen_lumina vs. promedio_sector_sec</li>
+                <li><strong>V4:</strong> terminal_id, uptime_pct, tps_hora, alerta_congestion</li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <div class="schema-box dim">
+              <div class="schema-title" style="color: var(--silver);">dim_terminal_canal <span class="chip chip-cyan">DIM</span></div>
+              <ul class="schema-cols">
+                <li><strong>PK:</strong> terminal_id</li>
+                <li>canal (App, ATM, Corresponsal, Web)</li>
+                <li>latitud, longitud, distrito_id</li>
+                <li>capacidad_efectivo, modelo_hw</li>
+              </ul>
+            </div>
+            <div class="schema-box dim" style="margin-bottom: 0;">
+              <div class="schema-title" style="color: var(--silver);">dim_sector_benchmark <span class="chip chip-cyan">DIM</span></div>
+              <ul class="schema-cols">
+                <li><strong>PK:</strong> sector_id</li>
+                <li>entidad_sec, sic_code (Banca)</li>
+                <li>ratio_eficiencia_sector</li>
+                <li>roa_promedio, roe_promedio</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. JUSTIFICACIÓN DEL STACK, FORMATOS Y ORQUESTACIÓN -->
+    <section id="stack">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">05 • Sustentación Técnica</span>
+          <h2>Justificación del Stack Lakehouse, Formatos Medallion y Orquestación</h2>
+        </div>
+        <span class="chip chip-amber">GCP Serverless + Código Abierto</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('tabLakehouse', this)">¿Por qué Lakehouse + Iceberg?</button>
+        <button class="tab-btn" onclick="openTab('tabFormats', this)">Formatos por Capa Medallion</button>
+        <button class="tab-btn" onclick="openTab('tabOrch', this)">Orquestación: Workflows vs. Composer</button>
+        <button class="tab-btn" onclick="openTab('tabTerraform', this)">Automatización con Terraform</button>
+      </div>
+
+      <div id="tabLakehouse" class="tab-panel active">
+        <div class="grid-3">
+          <div class="card">
+            <span class="chip chip-cyan">Sin Vendor Lock-In</span>
+            <h3 style="margin-top: 10px;">Propiedad Total de los Datos</h3>
+            <p>Los archivos viven en buckets de <strong>GCS</strong> bajo formato abierto <strong>Apache Iceberg / Parquet</strong>. Lumina Bank mantiene el control absoluto de su información sin quedar atada a motores propietarios.</p>
+          </div>
+          <div class="card">
+            <span class="chip chip-emerald">Auditoría Bancaria</span>
+            <h3 style="margin-top: 10px;">ACID y Time Travel</h3>
+            <p>A diferencia de un Data Lake tradicional, <strong>Apache Iceberg</strong> ofrece transacciones ACID, viajes en el tiempo (<em>Time Travel</em>) para auditorías y evolución segura de esquemas sin reescribir terabytes.</p>
+          </div>
+          <div class="card">
+            <span class="chip chip-rose">Velocidad Dual</span>
+            <h3 style="margin-top: 10px;">Lakehouse + Capa Hot</h3>
+            <p>El Lakehouse resuelve analítica histórica masiva a bajo costo, mientras <strong>Memorystore for Redis</strong> responde autorizaciones y alertas de fraude en <code>&lt;10 ms</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabFormats" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Capa</th><th>Almacenamiento</th><th>Formato</th><th>Justificación Técnica</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Hot (Tiempo Real)</strong></td>
+                <td>Memorystore for Redis</td>
+                <td><code>Key-Value / Hash RAM</code></td>
+                <td>Lecturas y escrituras en milisegundos para saldos, límites diarios y reglas antifraude activas.</td>
+              </tr>
+              <tr>
+                <td><strong>Bronze (Raw)</strong></td>
+                <td>Cloud Storage (GCS)</td>
+                <td><code>Avro</code> / <code>Parquet</code> / <code>CSV</code></td>
+                <td>Avro soporta streaming con evolución de esquema; Parquet comprime 5×–10×; CSV conserva archivos originales de Google Drive.</td>
+              </tr>
+              <tr>
+                <td><strong>Silver (Lakehouse)</strong></td>
+                <td>GCS + BigLake Metastore</td>
+                <td><code>Apache Iceberg (Parquet)</code></td>
+                <td>Tablas abiertas con transacciones ACID, particionamiento oculto, enmascaramiento PII y lectura desde Spark y BigQuery.</td>
+              </tr>
+              <tr>
+                <td><strong>Gold (Curated)</strong></td>
+                <td>BigQuery</td>
+                <td><code>Modelo Estrella</code></td>
+                <td>Particionado por fecha y clusterizado por <code>distrito_id</code> y <code>banco_id</code> para BI sub-segundo y menor escaneo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabOrch" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Criterio</th><th>Cloud Workflows + Cloud Scheduler (Elegido)</th><th>Cloud Composer / Apache Airflow (Evolución Enterprise)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Modelo de Costo</strong></td>
+                <td><strong>Serverless pago por paso</strong> (~$0 – $5/mes). Escala a cero.</td>
+                <td>Clúster GKE activo 24/7 (~$300+/mes de costo base mínimo).</td>
+              </tr>
+              <tr>
+                <td><strong>Despliegue Terraform</strong></td>
+                <td>&lt; 10 segundos en <code>terraform apply</code>. Cero mantenimiento.</td>
+                <td>20–30 minutos de aprovisionamiento y gestión continua.</td>
+              </tr>
+              <tr>
+                <td><strong>Integración Medallion</strong></td>
+                <td>Invoca nativamente Cloud Run Jobs, Dataproc Serverless (Spark Iceberg) y BigQuery SQL.</td>
+                <td>Ecosistema extenso de DAGs Python open source y conectores multi-cloud.</td>
+              </tr>
+              <tr>
+                <td><strong>Decisión</strong></td>
+                <td><span class="chip chip-emerald">Óptimo para minimizar costo por transacción</span></td>
+                <td><span class="chip chip-violet">Ruta de evolución si escala a +100 DAGs complejos</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabTerraform" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Módulos Terraform del Repositorio</h3>
+            <p>Toda la infraestructura se versiona en <code>terraform/</code> para replicar ambientes <strong>dev / qa / prod</strong> en minutos:</p>
+            <ul style="margin: 12px 0 0 18px; color: var(--text-secondary); font-size: 13.5px;">
+              <li><code>storage.tf</code>: Buckets GCS (<code>bronze</code>, <code>silver-iceberg</code>, <code>scripts</code>) con reglas Lifecycle.</li>
+              <li><code>bigquery_iceberg.tf</code>: Datasets Medallion, conexión BigLake y tablas Apache Iceberg.</li>
+              <li><code>streaming.tf</code>: Tópicos y suscripciones Cloud Pub/Sub + Dead Letter Queue (DLQ).</li>
+              <li><code>compute_orch.tf</code>: Cloud Workflows, Cloud Scheduler y servicio Cloud Run (FastAPI).</li>
+              <li><code>security_iam.tf</code>: Service Accounts de mínimo privilegio, KMS (CMEK) y Policy Tags PII.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Impacto FinOps y Continuidad</h3>
+            <p>Terraform refuerza tanto la <strong>Optimización de Costos</strong> como el <strong>Plan de Recuperación (DRP)</strong>:</p>
+            <ul style="margin: 12px 0 0 18px; color: var(--text-secondary); font-size: 13.5px;">
+              <li><strong>Zero Configuration Drift:</strong> cambios trazables mediante Pull Requests en GitHub.</li>
+              <li><strong>DRP determinístico:</strong> reconstrucción rápida del entorno completo en región secundaria (<code>us-east1</code>).</li>
+              <li><strong>Ahorro en Dev/QA:</strong> <code>terraform destroy</code> apaga ambientes de prueba fuera de uso.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ESCALABILIDAD, PERFORMANCE Y COSTOS -->
+    <section id="costos">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">06 • Escalabilidad y FinOps</span>
+          <h2>Comportamiento en Picos Masivos y Optimización de Costos</h2>
+        </div>
+        <div class="control-group">
+          <button class="ctrl-btn active" id="btnCostProd" onclick="setCostEnv('prod')">Producción Lumina (9M clientes)</button>
+          <button class="ctrl-btn" id="btnCostDemo" onclick="setCostEnv('demo')">Entorno Sandbox / Piloto (MVP)</button>
+        </div>
+      </div>
+
+      <div class="cost-banner">
+        <div class="cost-card">
+          <div class="big" id="cMonthly">$7,480 / mes</div>
+          <div class="sub" id="cMonthlySub">Estimación mensual GCP producción (~$89.7k / año)</div>
+        </div>
+        <div class="cost-card">
+          <div class="big" id="cPerTx">$0.00018 / tx</div>
+          <div class="sub" id="cPerTxSub">Costo operativo por transacción (42M tx/mes promedio)</div>
+        </div>
+        <div class="cost-card">
+          <div class="big" id="cPeak">12.5× Escala</div>
+          <div class="sub">De 1,200 TPS normales a 15,000 TPS en Cyber Monday sin caída</div>
+        </div>
+        <div class="cost-card">
+          <div class="big" id="cSavings">~58% Ahorro</div>
+          <div class="sub">Frente a arquitectura on-premise / clústeres fijos 24/7</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Servicio GCP</th><th>Escalabilidad Elástica</th><th id="thCostCol">Costo Mensual Est. (Prod)</th></tr>
+            </thead>
+            <tbody id="costTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>5 Palancas de Optimización Económica (FinOps)</h3>
+          <ul style="margin: 14px 0 0 18px; color: var(--text-secondary); font-size: 13.8px; display: grid; gap: 10px;">
+            <li><strong>Serverless + Scale-to-Zero:</strong> Dataproc Serverless, Cloud Run y Cloud Workflows facturan solo durante ejecución, eliminando capacidad ociosa.</li>
+            <li><strong>Zero-Copy con Analytics Hub:</strong> SEC, Google Trends y EDI se consultan directamente en BigQuery sin pagar almacenamiento duplicado.</li>
+            <li><strong>GCS Storage Lifecycle (Bronze):</strong> Transición automática de raw data a <em>Nearline</em> (30 días) y <em>Coldline/Archive</em> (180 días) para auditoría económica.</li>
+            <li><strong>Particionado + Clustering en Iceberg &amp; BigQuery:</strong> Reduce hasta 85% los bytes escaneados por consulta en tableros BI.</li>
+            <li><strong>Autoscaling en Picos:</strong> Dataflow y Cloud Run absorben días de pago y Cyber Monday y retornan a base mínima al finalizar el pico.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. RESILIENCIA DRP/HA Y GOBIERNO -->
+    <section id="resiliencia">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">07 • Resiliencia y Gobierno de Datos</span>
+          <h2>Alta Disponibilidad (DRP/HA) y Seguridad Bancaria</h2>
+        </div>
+        <span class="chip chip-violet">RTO &lt; 5 min (Crítico) • RPO ≈ 0 s</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="chip chip-emerald">DRP / Alta Disponibilidad</span>
+          <h3 style="margin-top: 10px;">Estrategia Multi-Zona y Multi-Región</h3>
+          <div class="table-wrap" style="margin-top: 14px;">
+            <table>
+              <thead>
+                <tr><th>Capa</th><th>Mecanismo HA / DRP</th><th>RPO / RTO</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Ingesta &amp; API</strong></td>
+                  <td>Pub/Sub global + Dead Letter Queue + Cloud Run multi-zona + Load Balancer.</td>
+                  <td>RPO ≈ 0s<br/>RTO &lt; 2 min</td>
+                </tr>
+                <tr>
+                  <td><strong>Capa Hot (Redis)</strong></td>
+                  <td>Memorystore Standard Tier con réplica síncrona multi-zona y failover automático.</td>
+                  <td>RPO &lt; 1 min<br/>RTO &lt; 3 min</td>
+                </tr>
+                <tr>
+                  <td><strong>Lakehouse (GCS / Iceberg)</strong></td>
+                  <td>GCS Dual-Region (<code>us-central1</code> + <code>us-east1</code>) + Snapshots Iceberg (<em>Time Travel</em> ante corrupción lógica).</td>
+                  <td>RPO ≈ 0s<br/>RTO &lt; 15 min</td>
+                </tr>
+                <tr>
+                  <td><strong>BigQuery Gold</strong></td>
+                  <td>Replicación cross-region + reconstrucción desde Silver Iceberg + Terraform IaC.</td>
+                  <td>RPO &lt; 15 min<br/>RTO &lt; 30 min</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="chip chip-violet">Gobierno &amp; Privacidad</span>
+          <h3 style="margin-top: 10px;">4 Pilares de Gobierno de Datos en Lumina Bank</h3>
+          <div style="display: grid; gap: 12px; margin-top: 14px;">
+            <div class="meta-box">
+              <span>1. Data Domains (Dataplex)</span>
+              <strong>4 Dominios: Fraude &amp; Riesgo • Liquidez &amp; Mercados • Finanzas &amp; Benchmark • Infraestructura IoT</strong>
+            </div>
+            <div class="meta-box">
+              <span>2. Protección PII (Cloud DLP + Policy Tags)</span>
+              <strong>Enmascaramiento dinámico / hashing SHA-256 de cuentas e IDs (<code>nameOrig</code>, <code>nameDest</code>) según rol IAM.</strong>
+            </div>
+            <div class="meta-box">
+              <span>3. Soberanía Criptográfica (Cloud KMS — CMEK)</span>
+              <strong>TLS 1.3 en tránsito y AES-256 en reposo con llaves administradas directamente por Lumina Bank.</strong>
+            </div>
+            <div class="meta-box">
+              <span>4. Calidad y Linaje (Dataplex DQ + Audit Logs)</span>
+              <strong>Reglas automáticas de completitud, nulidad y unicidad entre Bronze → Silver Iceberg → Gold.</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ROADMAP -->
+    <section id="roadmap">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">08 • Hoja de Ruta del Proyecto</span>
+          <h2>Fases de Implementación y Evolución</h2>
+        </div>
+        <span class="chip chip-cyan">Portafolio GitHub + GitHub Pages</span>
+      </div>
+
+      <div class="timeline">
+        <div class="step-card current">
+          <span class="chip chip-cyan">Fase 1 • Arquitectura &amp; Blueprint</span>
+          <h3 style="margin-top: 10px;">Diseño, Sustentación y Portal Visual</h3>
+          <ul>
+            <li>Arquitectura Data Lakehouse Medallion animada con iconos oficiales.</li>
+            <li>Glosario interactivo de servicios y estrategia de Integración Multifuente.</li>
+            <li>Sustentación de Stack, Escalabilidad, FinOps y DRP/HA.</li>
+          </ul>
+        </div>
+        <div class="step-card">
+          <span class="chip chip-amber">Fase 2 • IaC y Pipelines Híbridos</span>
+          <h3 style="margin-top: 10px;">Terraform, Streaming y Lakehouse</h3>
+          <ul>
+            <li>Despliegue GCP automatizado con módulos <strong>Terraform</strong>.</li>
+            <li>Simulador PaySim → Pub/Sub → Dataflow (detección de fraude en vivo).</li>
+            <li>Ingesta Drive + Spark Serverless → <strong>Apache Iceberg Silver</strong> + Gold Estrella.</li>
+          </ul>
+        </div>
+        <div class="step-card">
+          <span class="chip chip-emerald">Fase 3 • Exposición y Demo End-to-End</span>
+          <h3 style="margin-top: 10px;">APIs, BI y Calculadora Anual</h3>
+          <ul>
+            <li>API <strong>FastAPI en Cloud Run</strong> conectada a Redis y BigQuery Gold.</li>
+            <li>Dashboards en <strong>Looker Studio</strong> para las 4 verticales del negocio.</li>
+            <li>Demo End-to-End funcional y modelo de consumo del primer año.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Lumina Bank (DataBank Metropolitan) • Arquitectura Enterprise Data Lakehouse Medallion sobre GCP + Terraform + Apache Iceberg
+  </footer>
+
+  <script>
+    const serviceCatalog = [
+      {
+        id: 'paysim',
+        icon: 'ico-paysim',
+        category: 'Orígenes',
+        chipClass: 'chip-cyan',
+        layer: 'ORIGEN STREAMING • VERTICAL I',
+        title: 'PaySim (Simulador de Banca Móvil)',
+        whatIs: 'Generador sintético estándar de transacciones de banca móvil (transferencias, pagos, retiros y depósitos) con etiquetas de fraude.',
+        role: 'Alimenta en vivo la detección de fraude y provee el volumen histórico transaccional para liquidez, KPIs operativos y congestión.',
+        analogy: 'Es el "simulador de vuelo" que reproduce el tráfico real de millones de clientes operando desde sus celulares.',
+        tech: 'JSON / Avro Events vía Python Producer',
+        verticals: 'Vertical I (Fraude) + Base II, III y IV',
+        tf: 'Productor contenedorizado (Docker / Cloud Run)',
+        cost: 'Generador liviano escalable bajo demanda',
+        pitch: '"PaySim es el corazón transaccional del proyecto: lo convertimos en flujo continuo para probar antifraude en vivo y luego cruzarlo con el resto de fuentes."'
+      },
+      {
+        id: 'iot',
+        icon: 'ico-iot',
+        category: 'Orígenes',
+        chipClass: 'chip-cyan',
+        layer: 'ORIGEN STREAMING • VERTICAL IV',
+        title: 'Logs de Cajeros & Sensores IoT',
+        whatIs: 'Flujo de telemetría técnica que reporta latencia, estado de efectivo, errores de hardware y saturación de cajeros y servidores.',
+        role: 'Permite monitorear la salud operativa en tiempo real, predecir caídas y detectar distritos que necesitan nuevos nodos u oficinas.',
+        analogy: 'Es el "electrocardiograma" de la red física de cajeros y servidores que avisa antes de que ocurra una falla.',
+        tech: 'JSON Telemetry Stream',
+        verticals: 'Vertical IV (Mantenimiento e Infraestructura)',
+        tf: 'Tópico Pub/Sub dedicado + DLQ',
+        cost: 'Ingesta ligera por evento',
+        pitch: '"Al cruzar estos logs técnicos con el volumen transaccional por distrito, Lumina Bank pasa de reparar caídas a prevenirlas."'
+      },
+      {
+        id: 'gdrive',
+        icon: 'ico-gdrive',
+        category: 'Orígenes',
+        chipClass: 'chip-emerald',
+        layer: 'ORIGEN BATCH OPERATIVO',
+        title: 'Google Drive (CSV / Sheets de Negocio)',
+        whatIs: 'Repositorio colaborativo en la nube donde las áreas comerciales y operativas cargan archivos tabulares de negocio.',
+        role: 'Aporta el calendario de eventos futuros (ferias, festivos) para predecir demanda de efectivo y el catálogo maestro de los 12 bancos, 8 distritos y cajeros.',
+        analogy: 'Es la "bandeja de entrada oficial" donde las gerencias de los 12 bancos dejan sus calendarios y catálogos que no existen en sistemas públicos.',
+        tech: 'Google Drive API (CSV / Sheets)',
+        verticals: 'Vertical II (Liquidez) + Maestros',
+        tf: 'Service Account con lectura solo a carpeta autorizada',
+        cost: '$0 costo de origen',
+        pitch: '"Usamos Google Drive para reflejar la realidad bancaria: los calendarios de ferias y maestros de sucursales nacen en áreas de negocio y sirven de puente para unir los 12 bancos."'
+      },
+      {
+        id: 'public_ds',
+        icon: 'ico-public',
+        category: 'Orígenes',
+        chipClass: 'chip-emerald',
+        layer: 'ORIGEN EXTERNO • MERCADO Y SECTOR',
+        title: 'SEC + Google Trends + EDI',
+        whatIs: 'Tres datasets externos de alto valor: balances bancarios públicos (SEC), tendencias de búsqueda financiera (Google Trends) y precios bursátiles globales (EDI).',
+        role: 'Google Trends y EDI enriquecen el modelo diario de liquidez; SEC permite comparar la salud financiera de Lumina Bank frente a la banca tradicional.',
+        analogy: 'Son los "ojos hacia afuera del banco": permiten ver el clima del mercado, qué busca la gente y cómo lo hace la competencia.',
+        tech: 'BigQuery Public Datasets & Analytics Hub',
+        verticals: 'Vertical II (Liquidez) y III (Benchmark)',
+        tf: 'Linked Datasets / Vistas gestionadas por IaC',
+        cost: '$0 en almacenamiento (Zero-Copy)',
+        pitch: '"Estas fuentes externas transforman un sistema transaccional en una plataforma estratégica capaz de anticipar demanda y hacer benchmarking contra el sector."'
+      },
+      {
+        id: 'pubsub',
+        icon: 'ico-pubsub',
+        category: 'Ingesta',
+        chipClass: 'chip-cyan',
+        layer: 'INGESTA STREAMING • MENSAJERÍA',
+        title: 'Google Cloud Pub/Sub',
+        whatIs: 'Servicio de mensajería serverless y distribuido que recibe millones de eventos por segundo y los entrega de forma confiable a los consumidores.',
+        role: 'Actúa como amortiguador elástico recibiendo transacciones PaySim y logs IoT sin perder mensajes durante picos masivos (días de pago o Cyber Monday).',
+        analogy: 'Es una "autopista de carriles infinitos con sala de espera": aunque lleguen 15 veces más autos de golpe, ninguno choca ni se pierde.',
+        tech: 'Cloud Pub/Sub + Dead Letter Queue (DLQ)',
+        verticals: 'Vertical I y IV',
+        tf: 'google_pubsub_topic & google_pubsub_subscription',
+        cost: 'Pago por GB ingerido (~$40/TB); escala a cero',
+        pitch: '"Pub/Sub desacopla las apps del procesamiento: si en Cyber Monday el tráfico se multiplica por 12.5, los mensajes se retienen de forma segura mientras Dataflow escala."'
+      },
+      {
+        id: 'runjob',
+        icon: 'ico-cloudrun',
+        category: 'Ingesta',
+        chipClass: 'chip-emerald',
+        layer: 'INGESTA BATCH • CONECTOR SERVERLESS',
+        title: 'Cloud Run Jobs (Conector Python)',
+        whatIs: 'Servicio serverless para ejecutar scripts o tareas contenedorizadas (Docker) que inician, completan un trabajo y se apagan.',
+        role: 'Se conecta a la API de Google Drive, valida la estructura de los archivos de eventos y catálogos, y los deposita particionados en GCS Bronze.',
+        analogy: 'Es un "mensajero por encargo": solo le pagas los 15 segundos que tarda en recoger los archivos de Drive y dejarlos en el Data Lake.',
+        tech: 'Python + Docker en Cloud Run Jobs',
+        verticals: 'Vertical II y Catálogo Maestro',
+        tf: 'google_cloud_run_v2_job',
+        cost: 'Centavos/mes (cero costo en inactividad)',
+        pitch: '"Con Cloud Run Jobs evitamos máquinas virtuales prendidas 24/7 solo para leer archivos diarios de Google Drive."'
+      },
+      {
+        id: 'analyticshub',
+        icon: 'ico-analyticshub',
+        category: 'Ingesta',
+        chipClass: 'chip-emerald',
+        layer: 'INGESTA BATCH • ZERO-COPY',
+        title: 'BigQuery Analytics Hub',
+        whatIs: 'Plataforma de intercambio seguro de datos dentro de Google Cloud que permite suscribirse a datasets externos sin copiarlos físicamente.',
+        role: 'Conecta directamente EDI, Google Trends y SEC hacia nuestro entorno analítico sin pagar almacenamiento duplicado ni mantener ETLs frágiles.',
+        analogy: 'Es como "leer un libro directo en la biblioteca" en vez de fotocopiarlo entero y pagar bodega para guardarlo.',
+        tech: 'Analytics Hub Linked Datasets',
+        verticals: 'Vertical II (Mercado) y III (SEC)',
+        tf: 'google_bigquery_analytics_hub_listing',
+        cost: '$0 almacenamiento; pago solo por bytes consultados',
+        pitch: '"Analytics Hub elimina duplicación de datos y reduce costos operativos al consumir SEC, Trends y EDI en modo zero-copy."'
+      },
+      {
+        id: 'dataflow',
+        icon: 'ico-dataflow',
+        category: 'Procesamiento',
+        chipClass: 'chip-cyan',
+        layer: 'PROCESAMIENTO STREAMING • OPEN SOURCE',
+        title: 'Cloud Dataflow (Apache Beam)',
+        whatIs: 'Servicio totalmente gestionado que ejecuta pipelines escritos en Apache Beam (framework 100% open source) para procesamiento en tiempo real.',
+        role: 'Lee transacciones de Pub/Sub en vivo, aplica reglas de detección de fraude en ventanas de tiempo y envía resultados en paralelo a Redis (Hot) y a GCS (Bronze).',
+        analogy: 'Es el "radar de control aéreo en vivo": inspecciona cada transacción en milisegundos y decide al instante si activa una alerta de fraude.',
+        tech: 'Apache Beam (Python/Java) + Streaming Engine',
+        verticals: 'Vertical I (Tiempo Real) y IV (Alertas IoT)',
+        tf: 'Flex Template en GCS + Service Account',
+        cost: 'Autoscaling horizontal (2 → 24 workers en picos)',
+        pitch: '"Apache Beam sobre Dataflow combina código 100% open source y portable con escalado automático para sostener latencias de milisegundos."'
+      },
+      {
+        id: 'dataproc',
+        icon: 'ico-dataproc',
+        category: 'Procesamiento',
+        chipClass: 'chip-cyan',
+        layer: 'PROCESAMIENTO BATCH • OPEN SOURCE',
+        title: 'Dataproc Serverless (Apache Spark)',
+        whatIs: 'Motor gestionado para correr Apache Spark (PySpark) sin crear ni administrar clústeres permanentes.',
+        role: 'Toma los archivos crudos de Bronze (GCS), realiza limpieza, deduplicación, enmascaramiento PII y escribe tablas ACID en Apache Iceberg (Silver).',
+        analogy: 'Es una "planta industrial bajo demanda": se enciende solo cuando llega el lote diario, refina millones de registros y se apaga al terminar.',
+        tech: 'PySpark + Conector Apache Iceberg',
+        verticals: 'Todas (Motor Bronze → Silver)',
+        tf: 'google_dataproc_batch / paso de Workflow',
+        cost: 'Pago exacto por segundo de cómputo (DCU)',
+        pitch: '"Dataproc Serverless nos da todo el poder open source de Apache Spark para construir tablas Iceberg sin pagar clústeres ociosos."'
+      },
+      {
+        id: 'bqsql',
+        icon: 'ico-bigquery',
+        category: 'Procesamiento',
+        chipClass: 'chip-amber',
+        layer: 'TRANSFORMACIÓN ANALÍTICA • SILVER → GOLD',
+        title: 'BigQuery SQL / dbt Core',
+        whatIs: 'Motor SQL masivamente paralelo combinado con dbt Core (open source) para versionar, probar y documentar transformaciones analíticas.',
+        role: 'Cruza las tablas limpias de Silver Iceberg con SEC, Google Trends y EDI para construir las tablas de hechos y dimensiones del Modelo Estrella en Gold.',
+        analogy: 'Es la "cocina de ensamblaje final": toma ingredientes ya limpios de Silver y arma los platos listos para los tableros directivos.',
+        tech: 'SQL Estándar + dbt Core (Open Source)',
+        verticals: 'Verticales II, III y IV',
+        tf: 'BigQuery Jobs / Workflow SQL Steps',
+        cost: 'Optimizado por partición y clustering (~85% menos scan)',
+        pitch: '"Usamos SQL estándar y dbt sobre Silver Iceberg para ensamblar el Modelo Estrella con pruebas automáticas de calidad y linaje completo."'
+      },
+      {
+        id: 'redis',
+        icon: 'ico-redis',
+        category: 'Almacenamiento',
+        chipClass: 'chip-rose',
+        layer: 'CAPA HOT • IN-MEMORY (<10 ms)',
+        title: 'Memorystore for Redis (Valkey)',
+        whatIs: 'Base de datos en memoria RAM de ultra baja latencia compatible con Redis/Valkey open source.',
+        role: 'Almacena el estado "caliente" necesario para autorizar transacciones en menos de 10 ms: saldos disponibles, límites diarios, geolocalización reciente y bloqueos antifraude.',
+        analogy: 'Es "llevar el efectivo en el bolsillo" (acceso instantáneo en milisegundos) en vez de ir hasta la bóveda principal por cada compra.',
+        tech: 'Redis / Valkey (Standard HA Multi-Zona)',
+        verticals: 'Vertical I (Autorización y Fraude)',
+        tf: 'google_redis_instance',
+        cost: 'Dimensionado solo para datos calientes (TTL corto)',
+        pitch: '"El Lakehouse es ideal para analítica masiva, pero autorizar un pago exige menos de 10 ms; Memorystore cubre exactamente esa ruta crítica In-Memory."'
+      },
+      {
+        id: 'bronze',
+        icon: 'ico-gcs',
+        category: 'Almacenamiento',
+        chipClass: 'chip-amber',
+        layer: 'CAPA BRONZE • DATA LAKE RAW',
+        title: 'Google Cloud Storage (GCS)',
+        whatIs: 'Almacenamiento de objetos escalable, durable (99.999999999%) y muy económico para guardar cualquier volumen de archivos.',
+        role: 'Constituye la capa Bronze inmutable del Data Lake, guardando datos crudos tal como llegaron en formatos abiertos (Parquet, Avro, CSV) con políticas Lifecycle.',
+        analogy: 'Es el "archivo histórico inmutable": guarda el comprobante original exacto por si algún día se necesita auditar o reprocesar todo.',
+        tech: 'GCS Dual-Region (Parquet / Avro / CSV)',
+        verticals: 'Todas (Fuente histórica inmutable)',
+        tf: 'google_storage_bucket + lifecycle_rule',
+        cost: '~$0.02/GB Standard → ~$0.004/GB Coldline',
+        pitch: '"Bronze en GCS asegura trazabilidad total y costos mínimos de almacenamiento gracias a formatos comprimidos y reglas automáticas de archivado."'
+      },
+      {
+        id: 'silver',
+        icon: 'ico-iceberg',
+        category: 'Almacenamiento',
+        chipClass: 'chip-cyan',
+        layer: 'CAPA SILVER • DATA LAKEHOUSE',
+        title: 'Apache Iceberg + BigLake',
+        whatIs: 'Formato de tabla abierta (open table format) que añade capacidades de base de datos transaccional directamente sobre archivos Parquet en Cloud Storage.',
+        role: 'Convierte nuestro Data Lake en un Data Lakehouse real: datos limpios, PII enmascarado, transacciones ACID, Time Travel para auditorías bancarias y cero vendor lock-in.',
+        analogy: 'Es "el libro mayor contable con máquina del tiempo": te permite ver exactamente cómo estaba una cuenta en cualquier fecha pasada, manteniendo los archivos 100% en tu poder.',
+        tech: 'Apache Iceberg (Parquet) + BigLake Metastore',
+        verticals: 'I, II, III y IV (Base Unificada)',
+        tf: 'google_bigquery_table + biglake_catalog',
+        cost: 'Storage GCS (~$0.02/GB) sin duplicar copias',
+        pitch: '"Apache Iceberg sobre GCS garantiza transacciones ACID y auditoría Time Travel, cumpliendo el mandato de que Lumina Bank sea dueña total de sus datos en formato abierto."'
+      },
+      {
+        id: 'gold',
+        icon: 'ico-bigquery',
+        category: 'Almacenamiento',
+        chipClass: 'chip-amber',
+        layer: 'CAPA GOLD • DATA WAREHOUSE OLAP',
+        title: 'BigQuery (Modelo Estrella)',
+        whatIs: 'Data Warehouse serverless en la nube capaz de ejecutar consultas analíticas SQL sobre terabytes y petabytes en segundos.',
+        role: 'Aloja la capa Gold en Esquema Estrella (tablas de hechos y dimensiones conformadas) particionada por fecha y clusterizada por distrito y banco para BI y APIs.',
+        analogy: 'Es la "vitrina ejecutiva de alta velocidad": los datos ya vienen cruzados y listos para responder preguntas estratégicas en segundos.',
+        tech: 'BigQuery Particionado + Clusterizado',
+        verticals: 'Verticales II, III y IV',
+        tf: 'google_bigquery_dataset & google_bigquery_table',
+        cost: 'Mínimo escaneo gracias a particiones y clustering',
+        pitch: '"Gold en BigQuery entrega respuestas sub-segundo para predicción de liquidez, benchmarking contra SEC y monitoreo de infraestructura."'
+      },
+      {
+        id: 'fastapi',
+        icon: 'ico-fastapi',
+        category: 'Exposición',
+        chipClass: 'chip-rose',
+        layer: 'EXPOSICIÓN • API REST OPEN SOURCE',
+        title: 'FastAPI en Cloud Run',
+        whatIs: 'Framework web moderno en Python (open source) de altísimo rendimiento desplegado sobre contenedores serverless en Cloud Run.',
+        role: 'Es la puerta oficial entre el Back-End Inteligente y el Front-End (apps y cajeros): expone endpoints para consultar alertas de fraude (Redis) e informes bajo demanda (BigQuery Gold).',
+        analogy: 'Es el "mostrador de atención automatizado" que atiende a las apps móviles y cajeros, abriendo más ventanillas automáticamente en horas pico.',
+        tech: 'Python FastAPI + Docker + Cloud Run',
+        verticals: 'Todas (Integración con Front-End)',
+        tf: 'google_cloud_run_v2_service',
+        cost: 'Escala a 0 en reposo y hasta 35+ instancias en pico',
+        pitch: '"FastAPI sobre Cloud Run nos da APIs rápidas, autodocumentadas y serverless que escalan automáticamente sin pagar infraestructura ociosa."'
+      },
+      {
+        id: 'looker',
+        icon: 'ico-looker',
+        category: 'Exposición',
+        chipClass: 'chip-amber',
+        layer: 'EXPOSICIÓN • INTELIGENCIA DE NEGOCIO',
+        title: 'Looker Studio',
+        whatIs: 'Herramienta de visualización y tableros interactivos conectada de forma nativa a BigQuery.',
+        role: 'Presenta mapas de liquidez diaria en los 8 distritos, KPIs de tiempos de aprobación vs. banca tradicional (SEC) y alertas de congestión de cajeros.',
+        analogy: 'Es el "tablero de control de cabina" desde donde la gerencia monitorea la salud de los 12 bancos unificados en tiempo real.',
+        tech: 'Looker Studio + Conector Nativo BigQuery',
+        verticals: 'Verticales II, III y IV',
+        tf: 'Vistas autorizadas en Gold BigQuery',
+        cost: '$0 en licencias BI',
+        pitch: '"Looker Studio permite entregar tableros ejecutivos interactivos sobre la capa Gold con cero costo de licenciamiento."'
+      },
+      {
+        id: 'terraform',
+        icon: 'ico-terraform',
+        category: 'Transversal',
+        chipClass: 'chip-violet',
+        layer: 'TRANSVERSAL • INFRAESTRUCTURA COMO CÓDIGO',
+        title: 'Terraform (HashiCorp IaC)',
+        whatIs: 'Herramienta estándar de Infraestructura como Código que permite declarar, versionar y desplegar todos los recursos de la nube desde archivos de texto.',
+        role: 'Automatiza la creación reproducible de buckets GCS, BigQuery, tablas Iceberg/BigLake, Pub/Sub, Redis, IAM, Workflows y Cloud Run sin pasos manuales.',
+        analogy: 'Es el "plano arquitectónico ejecutable": con un solo comando construye toda la plataforma igual en desarrollo, pruebas o recuperación ante desastres.',
+        tech: 'Terraform HCL (Open Source)',
+        verticals: 'Toda la plataforma',
+        tf: 'Raíz IaC: terraform/*.tf',
+        cost: '$0 licencia + ahorro encendiendo/apagando QA',
+        pitch: '"Terraform elimina errores manuales, asegura trazabilidad en GitHub y permite levantar una región de contingencia (DRP) en minutos."'
+      },
+      {
+        id: 'workflows',
+        icon: 'ico-workflows',
+        category: 'Transversal',
+        chipClass: 'chip-violet',
+        layer: 'TRANSVERSAL • ORQUESTACIÓN SERVERLESS',
+        title: 'Cloud Workflows + Cloud Scheduler',
+        whatIs: 'Orquestador serverless que coordina paso a paso la ejecución de jobs, APIs y consultas SQL en el orden correcto con reintentos automáticos.',
+        role: 'Dispara el ciclo diario Medallion: ingesta Google Drive → Spark hacia Iceberg Silver → BigQuery SQL hacia Gold → validaciones de calidad (con evolución posible a Cloud Composer/Airflow).',
+        analogy: 'Es el "director de orquesta": indica exactamente cuándo entra cada instrumento (Drive, Spark, BigQuery) para que todo suene sincronizado.',
+        tech: 'Cloud Workflows YAML + Cloud Scheduler',
+        verticals: 'Flujo Batch End-to-End',
+        tf: 'google_workflows_workflow & google_cloud_scheduler_job',
+        cost: '~$0 – $5/mes (serverless por paso)',
+        pitch: '"Elegimos Cloud Workflows por su costo serverless mínimo frente a un clúster Airflow 24/7, optimizando el costo por transacción sin perder control del flujo."'
+      },
+      {
+        id: 'dataplex',
+        icon: 'ico-dataplex',
+        category: 'Transversal',
+        chipClass: 'chip-violet',
+        layer: 'TRANSVERSAL • GOBIERNO Y CATÁLOGO',
+        title: 'Google Cloud Dataplex',
+        whatIs: 'Capa centralizada de gobierno, catálogo, linaje y calidad de datos que unifica Data Lakes (GCS/Iceberg) y Data Warehouses (BigQuery).',
+        role: 'Organiza la plataforma en 4 Data Domains (Fraude, Liquidez, Finanzas, Infraestructura), descubre esquemas automáticamente y ejecuta reglas de calidad de datos.',
+        analogy: 'Es el "bibliotecario y auditor de calidad" que sabe dónde está cada dato, de dónde vino y verifica que no tenga errores.',
+        tech: 'Dataplex Lakes, Zones & Auto Data Quality',
+        verticals: 'Todas (4 Data Domains)',
+        tf: 'google_dataplex_lake & google_dataplex_zone',
+        cost: 'Pago por uso de escaneos DQ y metadatos',
+        pitch: '"Dataplex nos da gobierno unificado sobre GCS, Iceberg y BigQuery con dominios claros de negocio y controles automáticos de calidad."'
+      },
+      {
+        id: 'security',
+        icon: 'ico-security',
+        category: 'Transversal',
+        chipClass: 'chip-emerald',
+        layer: 'TRANSVERSAL • PRIVACIDAD Y SEGURIDAD',
+        title: 'Cloud DLP + IAM + Cloud KMS (CMEK)',
+        whatIs: 'Suite de seguridad bancaria: Cloud DLP detecta/enmascara datos personales (PII), IAM controla permisos por rol y Cloud KMS gestiona las llaves de cifrado.',
+        role: 'Protege identidades de clientes (hashing/masking según rol), cifra datos en tránsito (TLS 1.3) y en reposo (AES-256) con llaves controladas directamente por Lumina Bank.',
+        analogy: 'Es la "bóveda con llave propia y lentes de privacidad": cada rol ve solo lo autorizado y únicamente el banco tiene la llave maestra.',
+        tech: 'Cloud DLP • Policy Tags • IAM • KMS CMEK',
+        verticals: 'Todas (Cumplimiento Regulatorio)',
+        tf: 'google_kms_crypto_key, IAM & Data Catalog Tags',
+        cost: 'Costo marginal frente al riesgo regulatorio',
+        pitch: '"La seguridad es transversal desde el diseño: llaves CMEK del banco, acceso de mínimo privilegio y enmascaramiento dinámico de PII por rol."'
+      }
+    ];
+
+    const serviceMap = Object.fromEntries(serviceCatalog.map(s => [s.id, s]));
+
+    const costData = {
+      prod: {
+        monthly: '$7,480 / mes',
+        monthlySub: 'Estimación mensual GCP producción (~$89.7k / año)',
+        perTx: '$0.00018 / tx',
+        perTxSub: 'Costo operativo por transacción (42M tx/mes promedio)',
+        peak: '12.5× Escala',
+        savings: '~58% Ahorro',
+        th: 'Costo Mensual Est. (Prod)',
+        rows: [
+          ['Cloud Pub/Sub (Streaming)', 'Escala automática global a millones de msg/s', '$620'],
+          ['Cloud Dataflow (Apache Beam)', 'Autoscaling horizontal (2 → 24 workers en picos)', '$2,150'],
+          ['Memorystore Redis (HA Multi-Zona)', 'Réplica síncrona en RAM para capa Hot', '$890'],
+          ['GCS Bronze + Apache Iceberg Silver', 'Storage abierto + Lifecycle Nearline/Coldline', '$540'],
+          ['Dataproc Serverless (PySpark)', 'Pago por segundo solo en ventanas batch', '$980'],
+          ['BigQuery Gold (Storage + Queries)', 'Particionado + clustering + Analytics Hub zero-copy', '$1,420'],
+          ['Cloud Run (FastAPI + Drive Jobs)', 'Scale-to-zero y autoscaling (2 → 35 instancias)', '$410'],
+          ['Workflows + Dataplex + DLP + KMS', 'Orquestación serverless y gobierno transversal', '$470']
+        ]
+      },
+      demo: {
+        monthly: '$18 – $35 / mes',
+        monthlySub: 'Entorno piloto / sandbox en GCP con teardown Terraform',
+        perTx: '~$0.00004 / tx',
+        perTxSub: 'Muestra simulada de PaySim + datasets públicos en Free Tier',
+        peak: 'Piloto En Vivo',
+        savings: '95% Free Tier',
+        th: 'Costo Mensual Est. (Piloto)',
+        rows: [
+          ['Cloud Pub/Sub (Streaming)', 'Primeros 10 GB/mes incluidos en Free Tier', '$0 – $2'],
+          ['Cloud Dataflow (Apache Beam)', 'Ejecución controlada durante pruebas y demostración', '$6 – $12'],
+          ['Memorystore Redis (o contenedor)', 'Aprovisionado con Terraform bajo demanda / Docker', '$0 – $8'],
+          ['GCS Bronze + Apache Iceberg Silver', 'Buckets < 10 GB en us-central1', '$0 – $1'],
+          ['Dataproc Serverless (PySpark)', 'Jobs batch puntuales para construir Silver Iceberg', '$3 – $6'],
+          ['BigQuery Gold (Storage + Queries)', '1 TB de queries y 10 GB storage gratis al mes', '$0 – $2'],
+          ['Cloud Run (FastAPI + Drive Jobs)', '2 millones de requests gratis al mes', '$0'],
+          ['Workflows + Dataplex + DLP + KMS', 'Nivel gratuito y llaves básicas de prueba', '$1 – $4']
+        ]
+      }
+    };
+
+    function selectNode(id) {
+      const info = serviceMap[id];
+      if (!info) return;
+      document.querySelectorAll('.icon-node').forEach(el => el.classList.remove('selected'));
+      const target = document.querySelector(`.icon-node[data-id="${id}"]`);
+      if (target) target.classList.add('selected');
+
+      document.getElementById('insIconUse').setAttribute('href', '#' + info.icon);
+      document.getElementById('insLayer').textContent = info.layer;
+      document.getElementById('insTitle').textContent = info.title;
+      document.getElementById('insDesc').textContent = info.whatIs + ' ' + info.role;
+      document.getElementById('insTech').textContent = info.tech;
+      document.getElementById('insVerticals').textContent = info.verticals;
+      document.getElementById('insTf').textContent = info.tf;
+      document.getElementById('insCost').textContent = info.cost;
+      document.getElementById('insPitch').textContent = info.pitch;
+    }
+
+    function locateInDiagram(id) {
+      // Reset flow filter so target icon is visible
+      setFlowFilter('all', document.querySelector('[data-filter="all"]'));
+      selectNode(id);
+      document.getElementById('arquitectura').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    let currentGlossCat = 'all';
+    function filterGlossary(cat, btn) {
+      currentGlossCat = cat;
+      document.querySelectorAll('#glossFilters .ctrl-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      const q = (document.getElementById('glossSearch').value || '').toLowerCase().trim();
+      const grid = document.getElementById('glossaryGrid');
+      const items = serviceCatalog.filter(s => {
+        const matchCat = currentGlossCat === 'all' || s.category === currentGlossCat;
+        const matchQ = !q || (s.title + ' ' + s.whatIs + ' ' + s.role + ' ' + s.category + ' ' + s.tech).toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="card" style="grid-column: 1 / -1; text-align:center;">No se encontraron servicios para "<strong>${q}</strong>".</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(s => `
+        <article class="gloss-card">
+          <div class="gloss-top">
+            <div class="gloss-icon">
+              <svg width="32" height="32"><use href="#${s.icon}"/></svg>
+            </div>
+            <div>
+              <span class="chip ${s.chipClass}">${s.category}</span>
+              <h3 style="margin-top:4px;">${s.title}</h3>
+            </div>
+          </div>
+          <div class="gloss-body">
+            <div><strong>¿Qué es?</strong> ${s.whatIs}</div>
+            <div><strong>¿Para qué sirve en Lumina Bank?</strong> ${s.role}</div>
+            <div class="analogy-box"><strong>Analogía fácil:</strong> ${s.analogy}</div>
+          </div>
+          <div class="gloss-footer">
+            <span style="font-size:11.5px; color: var(--text-muted);">${s.tech}</span>
+            <button class="locate-btn" onclick="locateInDiagram('${s.id}')">Ubicar en diagrama ↑</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setTrafficMode(mode) {
+      const shell = document.getElementById('archShell');
+      const isPeak = mode === 'peak';
+      shell.classList.toggle('peak-mode', isPeak);
+      document.getElementById('btnNormal').classList.toggle('active', !isPeak);
+      document.getElementById('btnPeak').classList.toggle('peak-active', isPeak);
+
+      const vals = [
+        ['telMode', isPeak ? 'PICO CYBER MONDAY / PAGO' : 'Operación Normal'],
+        ['telTps', isPeak ? '15,000 msg/s (12.5×)' : '1,200 msg/s'],
+        ['telWorkers', isPeak ? '24 workers (Auto)' : '2 workers'],
+        ['telRedis', isPeak ? '7.8 ms P99 (Estable)' : '4.2 ms P99'],
+        ['telRun', isPeak ? '35 instancias (Auto)' : '2 instancias']
+      ];
+      vals.forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        el.textContent = txt;
+        el.classList.toggle('peak', isPeak);
+      });
+
+      const baseDurs = [2.0, 2.5, 1.7, 1.5, 1.6, 2.2, 2.7, 3.3, 2.8, 2.7, 2.5, 1.6, 1.6, 3.1, 2.6, 2.9];
+      document.querySelectorAll('#packetLayer animateMotion').forEach((anim, idx) => {
+        const base = baseDurs[idx] || 2.2;
+        const flow = anim.parentElement.getAttribute('data-flow');
+        const factor = isPeak ? (flow === 'streaming' ? 0.35 : 0.7) : 1;
+        anim.setAttribute('dur', (base * factor).toFixed(2) + 's');
+      });
+    }
+
+    function setFlowFilter(filter, btn) {
+      document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.querySelectorAll('.icon-node, .flow-path, .packet-dot').forEach(el => {
+        const f = el.getAttribute('data-flow');
+        const show = filter === 'all' || f === filter;
+        el.classList.toggle('dimmed', !show);
+        if (el.classList.contains('packet-dot')) el.style.opacity = show ? '1' : '0.08';
+      });
+    }
+
+    let isPaused = false;
+    function togglePause() {
+      isPaused = !isPaused;
+      const svg = document.getElementById('archSvg');
+      document.getElementById('archShell').classList.toggle('paused', isPaused);
+      document.getElementById('btnPause').textContent = isPaused ? 'Reanudar' : 'Pausar';
+      if (isPaused && svg.pauseAnimations) svg.pauseAnimations();
+      if (!isPaused && svg.unpauseAnimations) svg.unpauseAnimations();
+    }
+
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function setCostEnv(env) {
+      const cfg = costData[env];
+      document.getElementById('btnCostProd').classList.toggle('active', env === 'prod');
+      document.getElementById('btnCostDemo').classList.toggle('active', env === 'demo');
+      document.getElementById('cMonthly').textContent = cfg.monthly;
+      document.getElementById('cMonthlySub').textContent = cfg.monthlySub;
+      document.getElementById('cPerTx').textContent = cfg.perTx;
+      document.getElementById('cPerTxSub').textContent = cfg.perTxSub;
+      document.getElementById('cPeak').textContent = cfg.peak;
+      document.getElementById('cSavings').textContent = cfg.savings;
+      document.getElementById('thCostCol').textContent = cfg.th;
+
+      document.getElementById('costTableBody').innerHTML = cfg.rows.map(r => `
+        <tr>
+          <td><strong>${r[0]}</strong></td>
+          <td>${r[1]}</td>
+          <td><strong style="color: var(--emerald);">${r[2]}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    const navLinks = document.querySelectorAll('.nav-links a');
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY + 130;
+      document.querySelectorAll('main section[id]').forEach(sec => {
+        if (scrollY >= sec.offsetTop && scrollY < sec.offsetTop + sec.offsetHeight) {
+          navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + sec.id));
+        }
+      });
+    });
+
+    // Update dynamic count in "Todos" button and initialize UI
+    document.querySelector('#glossFilters .ctrl-btn').textContent = `Todos (${serviceCatalog.length})`;
+    selectNode('silver');
+    renderGlossary();
+    setCostEnv('prod');
+  </script>
+</body>
+</html>

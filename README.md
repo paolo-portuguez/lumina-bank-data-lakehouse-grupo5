@@ -1,0 +1,60 @@
+# Lumina Bank — Arquitectura Data Lakehouse (DataBank Metropolitan)
+
+> **Arquitectura Enterprise Big Data & Data Lakehouse**  
+> Plataforma de **Back-End Inteligente de Datos** basada en un **Data Lakehouse (Patrón Medallion: Bronze → Silver → Gold)** con **Apache Iceberg**, **Terraform** y servicios serverless de **Google Cloud Platform (GCP)** para unificar 12 bancos metropolitanos y atender a más de 9 millones de clientes en 8 distritos financieros.
+
+---
+
+## Documentación Interactiva HTML5 (Entrega 1)
+
+La arquitectura animada y la sustentación completa de la **Entrega 1** están disponibles en formato web interactivo HTML5 (compatible con **GitHub Pages** desde la carpeta `/docs`):
+
+- **Archivo local:** [`docs/index.html`](./docs/index.html) *(ábriéndolo en cualquier navegador o con Live Server)*
+- **Incluye:**
+  - Diagrama animado End-to-End con **iconos oficiales** de cada servicio y flujo de eventos en vivo (*Streaming* vs. *Batch*).
+  - **Glosario interactivo** de servicios con explicación clara, rol en Lumina Bank y analogía práctica para cada tecnología.
+  - Simulador de carga interactivo: **Día Normal** vs. **Pico Día de Pago / Cyber Monday**.
+  - Inspector interactivo por servicio (haz clic en cualquier icono para ver su rol, formato, SLA y justificación).
+  - Esquema visual de **Integración Multifuente** (PaySim + Google Trends + EDI + SEC + Google Drive + IoT) y **Modelo Estrella**.
+  - Sustentación de **Stack Tecnológico**, **Escalabilidad**, **Optimización Económica** y **DRP/HA + Gobierno de Datos**.
+
+---
+
+## Arquitectura de Alto Nivel (Lakehouse Medallion + Hot Layer)
+
+| Capa | Tecnología (GCP + Open Source) | Rol Principal |
+| :--- | :--- | :--- |
+| **IaC** | **Terraform** | Aprovisionamiento reproducible de buckets, BigQuery, BigLake/Iceberg, Pub/Sub, IAM, Workflows y Cloud Run. |
+| **Fuentes** | PaySim, Logs IoT, Google Drive, SEC, Google Trends, EDI | Datos transaccionales, telemetría, maestros/eventos de negocio y contexto de mercado/sector. |
+| **Ingesta** | **Cloud Pub/Sub** + **Cloud Run Jobs** + **Analytics Hub** | Streaming de baja latencia, extracción batch desde Google Drive y acceso *zero-copy* a datasets públicos. |
+| **Procesamiento** | **Dataflow (Apache Beam)** + **Dataproc Serverless (PySpark)** + **BigQuery SQL** | Detección de fraude en tiempo real y pipelines Medallion batch hacia tablas Iceberg y Modelo Estrella. |
+| **Almacenamiento** | **GCS (Bronze)** → **Apache Iceberg / BigLake (Silver)** → **BigQuery (Gold)** + **Memorystore Redis (Hot)** | Data Lake inmutable, Lakehouse ACID con *time travel*, Data Warehouse analítico y capa In-Memory `<10 ms`. |
+| **Orquestación** | **Cloud Workflows + Cloud Scheduler** *(evolución: Cloud Composer / Airflow)* | Coordinación serverless y de bajo costo del flujo Medallion End-to-End. |
+| **Gobierno** | **Dataplex**, **Cloud DLP / Policy Tags**, **IAM**, **Cloud KMS (CMEK)** | Data Domains, calidad de datos, enmascaramiento PII y propiedad criptográfica de datos del banco. |
+| **Exposición** | **FastAPI (Cloud Run)** + **Looker Studio** | APIs REST en tiempo real y tableros ejecutivos/operativos bajo demanda. |
+
+---
+
+## Estructura del Repositorio
+
+```text
+databank-metropolitan-lumina/
+├── docs/                   # Documentación interactiva HTML5 (GitHub Pages)
+│   └── index.html          # Portal visual animado de Arquitectura y Entrega 1
+├── terraform/              # Infraestructura como Código (GCP: GCS, BigQuery, Iceberg, Pub/Sub, IAM)
+├── pipelines/
+│   ├── streaming/          # Simulador PaySim + pipeline Dataflow / Apache Beam (Entrega 2)
+│   └── batch/              # Ingesta Google Drive + Spark Iceberg Silver + SQL Gold (Entrega 2)
+├── api/                    # API FastAPI en Cloud Run para exposición (Entrega 3)
+├── CONTEXTO_Y_PLAN.md      # Plan maestro, entregables y decisiones del proyecto
+└── README.md               # Portada del portafolio
+```
+
+---
+
+## Hoja de Ruta del Proyecto
+
+- [x] **Fase 0:** Definición de arquitectura Data Lakehouse Medallion, estructura de portafolio GitHub y portal HTML5 interactivo.
+- [ ] **Entrega 1 (19 Dic 2026):** Blueprint End-to-End, Integración Multifuente y Sustentación Técnica, Económica y DRP/HA.
+- [ ] **Entrega 2 (22 Dic 2026):** Despliegue con Terraform, pipelines híbridos (Streaming + Batch/Iceberg), Modelo Estrella y Gobierno de Datos.
+- [ ] **Entrega 3 (29 Dic 2026):** API FastAPI en Cloud Run, tablero Looker Studio, Demo End-to-End y Presentación Final.
