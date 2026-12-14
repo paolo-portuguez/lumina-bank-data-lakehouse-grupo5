@@ -50,6 +50,8 @@ databank-metropolitan-lumina/
 │   └── batch/              # Ingesta GCS Bronze + Apache Iceberg Silver + Modelo Estrella Gold (Entrega 2)
 ├── api/                    # API FastAPI en Cloud Run para exposición (Entrega 3)
 │   └── README_API.md       # Guía de despliegue de FastAPI en Cloud Run (Entrega 3)
+├── bi/                     # Guías de visualización BI (Entrega 3)
+│   └── README_LOOKER_STUDIO.md # Paso a paso para construir el tablero Looker Studio sobre Gold
 ├── CONTEXTO_Y_PLAN.md      # Plan maestro, entregables y decisiones del proyecto
 └── README.md               # Portada del portafolio
 ```
