@@ -20,33 +20,35 @@
 * **Fecha límite:** **19 de diciembre de 2026 — 11:59 pm**
 * **Componentes:**
   1. **Examen (E): Caso de Estudio y Sustentación** *(Documento de Sustentación Técnica, Económica y de Resiliencia)*:
-     - [ ] **Justificación de Stack Tecnológico:** priorizando componentes GCP aprendidos en clase y herramientas complementarias.
-     - [ ] **Análisis de Escalabilidad y Performance:** soporte ante aumentos masivos de volumen/peticiones (días de pago, cierres de mes, Cyber Monday, Black Friday).
-     - [ ] **Justificación Económica y Optimización de Costos:** optimización del costo operativo por transacción o pedido procesado.
-     - [ ] **Plan de Recuperación y Alta Disponibilidad (DRP/HA):** tolerancia a fallos y recuperación ante desastres en servicios o nodos críticos.
+     - [x] **Justificación de Stack Tecnológico:** priorizando componentes GCP aprendidos en clase y herramientas complementarias *(cubierto en `docs/index.html` y `terraform/README.md`)*.
+     - [x] **Análisis de Escalabilidad y Performance:** soporte ante aumentos masivos de volumen/peticiones (días de pago, cierres de mes, Cyber Monday, Black Friday).
+     - [x] **Justificación Económica y Optimización de Costos:** optimización del costo operativo por transacción o pedido procesado *(falta opcionalmente exportar/adjuntar informe PDF si la plataforma pide documento aparte de `docs/index.html`)*.
+     - [x] **Plan de Recuperación y Alta Disponibilidad (DRP/HA):** tolerancia a fallos y recuperación ante desastres en servicios o nodos críticos.
   2. **Proyecto Parte 1 (P1): Blueprint y Diseño de Ingesta / Almacenamiento**:
-     - [ ] **Integración Multifuente:** estrategia para conectar, modelar y cruzar datos heterogéneos (streaming + batch).
-     - [ ] **Diagrama de Arquitectura End-to-End:** capas de Ingesta, Cómputo, Almacenamiento y Exposición.
-     - [ ] **Definición de Ingesta y Storage:** mecanismos de captura (streaming/batch) y motores de almacenamiento (Data Lake, Lakehouse, Data Warehouse, NoSQL/In-Memory).
+     - [x] **Integración Multifuente:** estrategia para conectar, modelar y cruzar datos heterogéneos (streaming + batch).
+     - [x] **Diagrama de Arquitectura End-to-End:** capas de Ingesta, Cómputo, Almacenamiento y Exposición *(animado en `docs/index.html`)*.
+     - [x] **Definición de Ingesta y Storage:** mecanismos de captura (streaming/batch) y motores de almacenamiento (Data Lake, Lakehouse, Data Warehouse, NoSQL/In-Memory).
 
 ### Entrega 2 — Proyecto Parte 2 (P2): Procesamiento, Modelado y Gobierno (25% total)
 * **Fecha límite:** **22 de diciembre de 2026 — 11:59 pm** *(Mid-term de Código / Avance de Pipelines)*
 * **Componentes:**
-  - [ ] **Pipelines de Cómputo / Transformación:** código funcional o scripts (Spark, Flink, Beam, SQL, etc.) para limpieza, enriquecimiento y cruce.
-  - [ ] **Procesamiento Híbrido:** implementación funcional para flujos en tiempo real (baja latencia) y batch masivo.
-  - [ ] **Modelado para Analítica:** tablas consolidadas, esquemas estrella/copo de nieve o colecciones optimizadas listas para consumo.
-  - [ ] **Gobierno de Datos:** estrategia y buenas prácticas (control de acceso, enmascaramiento PII, *data domains*, encriptación).
+  - [x] **Infraestructura IaC Desplegada:** 74 recursos reales en `grupo5-data-lakehouse-ucsur26` con Terraform (`terraform/`).
+  - [x] **Pipelines de Cómputo / Transformación:** carga a GCS Bronze (6 archivos), tablas externas BigLake (`lumina_bronze`) y transformación a **Apache Iceberg** (`lumina_silver` con Parquet + `v0.metadata.json` en GCS Silver).
+  - [x] **Procesamiento Híbrido:** flujos batch Medallion completos + simulador streaming en vivo hacia Cloud Pub/Sub (`lumina-transactions-stream` y `lumina-atm-telemetry-stream`) *(opcional: añadir consumidor streaming persistente / Dataflow si se desea demostrar lectura continua)*.
+  - [x] **Modelado para Analítica:** Modelo Estrella completo en `lumina_gold` (4 dimensiones + 4 tablas de hechos con **zero-copy JOIN** a Google Trends y SEC: 25,000 tx, 248 registros de liquidez, 1,488 de salud IoT y benchmark SEC).
+  - [x] **Gobierno de Datos:** 4 Service Accounts de mínimo privilegio, Policy Tags PII en Data Catalog, seudonimización irreversible **SHA-256** en Silver/Gold y orquestador `Cloud Workflows` validado (`SUCCEEDED`).
 
 ### Entrega 3 — Proyecto Parte 3 (P3): Exposición, Demo End-to-End y Sustentación (40% total)
 * **Fecha límite Repositorio:** **29 de diciembre de 2026 — 5:00 pm**
 * **Sustentación y Demo Final:** **29 de diciembre de 2026, en clase** *(nota individual y grupal)*
 * **Componentes:**
-  - [ ] **Capa de Exposición y Servicios (APIs):** consulta, endpoint o API sencilla hacia aplicaciones consumidoras, tableros o modelos.
-  - [ ] **Demostración de Caso de Uso Funcional:** demo en vivo de un pipeline End-to-End sobre al menos un proceso clave del negocio.
+  - [ ] **Capa de Exposición y Servicios (APIs):** construir API REST `FastAPI` en `api/` conectada a `lumina_gold` (BigQuery) y desplegarla en **Cloud Run** (usando `lumina-sa-api` y Artifact Registry `lumina-docker`).
+  - [ ] **Tablero BI (Looker Studio):** conectar Looker Studio a `lumina_gold` para visualizar las 4 verticales de Lumina Bank.
+  - [ ] **Demostración de Caso de Uso Funcional:** demo en vivo de un pipeline End-to-End (Streaming Pub/Sub + Orquestador Workflows + BigQuery Gold + API Cloud Run + Looker Studio).
   - [ ] **Paquete Final en Plataforma:**
-    - Informe detallado con capturas de pantalla.
-    - Código de despliegue estructurado en GitHub.
-    - Presentación (PowerPoint / Google Slides) con los **10 puntos obligatorios**:
+    - Informe detallado con capturas de pantalla de GCP, BigQuery, Iceberg, API y Looker Studio.
+    - Código de despliegue estructurado en GitHub *(ya avanzado al ~80%)*.
+    - Presentación (PowerPoint / Google Slides + `docs/index.html`) con los **10 puntos obligatorios**:
       1. Resumen ejecutivo — Alcance de la Migración/Implementación
       2. Situación actual
       3. Criterios de éxito, performance, en formato KPI
