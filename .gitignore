@@ -35,9 +35,14 @@ terraform.rc
 !docs/**/*.json
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 credentials/
+
+# Google Cloud SDK local
+google-cloud-sdk/
+google-cloud-cli-*.tar.gz
 
 # Local Data & Large Datasets (PaySim CSVs, etc.)
 data/raw/

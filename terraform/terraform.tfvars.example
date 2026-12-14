@@ -1,0 +1,4 @@
+# Copia este archivo a `terraform.tfvars` o usa las variables de entorno TF_VAR_project_id y TF_VAR_region
+project_id  = "grupo5-data-lakehouse-ucsur26"
+region      = "us-central1"
+environment = "dev"
