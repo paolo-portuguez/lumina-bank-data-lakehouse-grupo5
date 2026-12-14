@@ -9,6 +9,7 @@ locals {
     "bigqueryconnection.googleapis.com",
     "bigquerydatapolicy.googleapis.com",
     "bigquerystorage.googleapis.com",
+    "cloudbuild.googleapis.com",
     "cloudresourcemanager.googleapis.com",
     "cloudscheduler.googleapis.com",
     "datacatalog.googleapis.com",
