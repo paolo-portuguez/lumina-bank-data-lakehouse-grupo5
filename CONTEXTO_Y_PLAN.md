@@ -20,7 +20,7 @@
 * **Fecha límite:** **19 de diciembre de 2026 — 11:59 pm**
 * **Componentes:**
   1. **Examen (E): Caso de Estudio y Sustentación** *(Documento de Sustentación Técnica, Económica y de Resiliencia)*:
-     - [x] **Justificación de Stack Tecnológico:** priorizando componentes GCP aprendidos en clase y herramientas complementarias *(cubierto en `docs/index.html` y `terraform/README.md`)*.
+     - [x] **Justificación de Stack Tecnológico:** priorizando componentes GCP aprendidos en clase y herramientas complementarias *(cubierto en `docs/index.html` y `terraform/README_TERRAFORM.md`)*.
      - [x] **Análisis de Escalabilidad y Performance:** soporte ante aumentos masivos de volumen/peticiones (días de pago, cierres de mes, Cyber Monday, Black Friday).
      - [x] **Justificación Económica y Optimización de Costos:** optimización del costo operativo por transacción o pedido procesado *(falta opcionalmente exportar/adjuntar informe PDF si la plataforma pide documento aparte de `docs/index.html`)*.
      - [x] **Plan de Recuperación y Alta Disponibilidad (DRP/HA):** tolerancia a fallos y recuperación ante desastres en servicios o nodos críticos.
