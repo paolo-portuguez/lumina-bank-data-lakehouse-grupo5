@@ -5,11 +5,12 @@
 
 ---
 
-## Documentación Interactiva HTML5 (Entrega 1)
+## Documentación y Entregables de la Entrega 1 (HTML + PDF)
 
-La arquitectura animada y la sustentación completa de la **Entrega 1** están disponibles en formato web interactivo HTML5 (compatible con **GitHub Pages** desde la carpeta `/docs`):
+La arquitectura animada y la sustentación completa de la **Entrega 1 (Examen E + Proyecto P1)** están disponibles en doble formato:
 
-- **Archivo local:** [`docs/index.html`](./docs/index.html) *(ábriéndolo en cualquier navegador o con Live Server)*
+- **Presentación interactiva HTML5:** [`docs/index.html`](./docs/index.html) *(compatible con GitHub Pages o abriéndola en tu navegador)*
+- **Informe formal en PDF (7 páginas A4):** [`docs/Entrega_1_Lumina_Bank_Grupo5.pdf`](./docs/Entrega_1_Lumina_Bank_Grupo5.pdf) *(generado desde [`docs/entrega1_informe.html`](./docs/entrega1_informe.html) listo para subir al aula virtual)*
 - **Incluye:**
   - Diagrama animado End-to-End con **iconos oficiales** de cada servicio y flujo de eventos en vivo (*Streaming* vs. *Batch*).
   - **Glosario interactivo** de servicios con explicación clara, rol en Lumina Bank y analogía práctica para cada tecnología.

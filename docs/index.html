@@ -1858,21 +1858,21 @@
 
       <div class="timeline">
         <div class="step-card current">
-          <span class="chip chip-emerald">Fase 1 + Base IaC • Completado</span>
-          <h3 style="margin-top: 10px;">Blueprint, Sustentación y Despliegue GCP</h3>
+          <span class="chip chip-emerald">Fase 1 + Fase 2 • Completado en GCP</span>
+          <h3 style="margin-top: 10px;">Blueprint, Terraform y Lakehouse Poblado</h3>
           <ul>
-            <li>Arquitectura Data Lakehouse Medallion, Integración Multifuente y FinOps/DRP.</li>
-            <li><strong>74 recursos desplegados con Terraform</strong> en <code>grupo5-data-lakehouse-ucsur26</code>.</li>
-            <li>Policy Tags PII (SHA256), BigLake Iceberg y <code>Cloud Workflows</code> validado (<code>SUCCEEDED</code>).</li>
+            <li>Arquitectura Medallion, Integración Multifuente, FinOps y DRP/HA (HTML + PDF).</li>
+            <li><strong>74 recursos desplegados con Terraform</strong> y <code>Cloud Workflows</code> (<code>SUCCEEDED</code>).</li>
+            <li>Bronze (6 archivos) → <strong>Silver Apache Iceberg</strong> (Parquet + metadata) → <strong>Gold Estrella</strong> (25,000 tx + zero-copy Trends/SEC).</li>
           </ul>
         </div>
         <div class="step-card">
-          <span class="chip chip-amber">Fase 2 (22 Dic) • En Curso</span>
-          <h3 style="margin-top: 10px;">Pipelines Híbridos y Carga de Datos</h3>
+          <span class="chip chip-amber">Fase 2 • Validación Streaming</span>
+          <h3 style="margin-top: 10px;">Streaming Pub/Sub y Orquestación</h3>
           <ul>
-            <li>Carga de maestros (12 bancos, 8 distritos, eventos) y muestra PaySim a GCS Bronze.</li>
-            <li>Simulador PaySim → Pub/Sub → Dataflow (detección de fraude en tiempo real).</li>
-            <li>Transformación Silver <strong>Apache Iceberg</strong> + Modelo Estrella Gold (cruce Trends/SEC).</li>
+            <li>Simulador PaySim + IoT listo hacia <code>lumina-transactions-stream</code> y <code>lumina-atm-telemetry-stream</code>.</li>
+            <li>Seudonimización PII <strong>SHA-256</strong> y Policy Tags activos en Data Catalog.</li>
+            <li>Conectar pasos SQL del orquestador <code>Cloud Workflows</code> para refresco automático.</li>
           </ul>
         </div>
         <div class="step-card">
