@@ -57,6 +57,6 @@ databank-metropolitan-lumina/
 ## Hoja de Ruta del Proyecto
 
 - [x] **Fase 0:** Definición de arquitectura Data Lakehouse Medallion, estructura de portafolio GitHub y portal HTML5 interactivo.
-- [ ] **Entrega 1 (19 Dic 2026):** Blueprint End-to-End, Integración Multifuente y Sustentación Técnica, Económica y DRP/HA.
-- [ ] **Entrega 2 (22 Dic 2026):** Despliegue con Terraform, pipelines híbridos (Streaming + Batch/Iceberg), Modelo Estrella y Gobierno de Datos.
-- [ ] **Entrega 3 (29 Dic 2026):** API FastAPI en Cloud Run, tablero Looker Studio, Demo End-to-End y Presentación Final.
+- [x] **Entrega 1 (19 Dic 2026):** Blueprint End-to-End, Integración Multifuente y Sustentación Técnica, Económica y DRP/HA (`docs/index.html`).
+- [x] **Entrega 2 (22 Dic 2026):** Despliegue real con Terraform (74 recursos en `grupo5-data-lakehouse-ucsur26`), carga Bronze → **Apache Iceberg Silver** (`data/*.parquet` + `v0.metadata.json`) → **Modelo Estrella Gold** (25,000 tx + *zero-copy* Google Trends y SEC), Gobierno PII (SHA-256 + Policy Tags) y Streaming Pub/Sub (`pipelines/`).
+- [ ] **Entrega 3 (29 Dic 2026):** API **FastAPI** en Cloud Run (`api/`), tablero **Looker Studio** conectado a `lumina_gold`, Demo End-to-End e informe/presentación final.
