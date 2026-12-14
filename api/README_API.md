@@ -9,9 +9,11 @@ Este directorio contiene la API REST **FastAPI** de **Lumina Bank (DataBank Metr
 | Método | Ruta | Vertical | Descripción |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | Sistema | Metadatos de la API e índice de endpoints. |
+| `GET` | `/dashboard` | **Exposición BI** | **Dashboard Ejecutivo interactivo en vivo** (Chart.js + filtro por distrito + simulador antifraude conectado a BigQuery Gold). |
 | `GET` | `/docs` | Sistema | **Swagger UI interactivo** para probar todos los endpoints en vivo durante la sustentación. |
 | `GET` | `/health` | Sistema | Valida conectividad real con `lumina_gold` y devuelve el conteo de transacciones. |
 | `GET` | `/v1/fraude/resumen` | **Vertical I** | Transacciones, fraudes confirmados, latencia y costo por `tipo_tx` (filtros opcionales: `distrito_id`, `banco_id`). |
+| `GET` | `/v1/fraude/serie-diaria` | **Vertical I** | Evolución diaria de transacciones, fraudes y latencia destacando Quincena y Cyber Monday. |
 | `POST` | `/v1/fraude/evaluar` | **Vertical I** | Evalúa riesgo antifraude en milisegundos (`APROBAR` / `REVISAR_OTP` / `BLOQUEAR_ALERTA_FRAUDE`) y devuelve la cuenta enmascarada con **SHA-256**. |
 | `GET` | `/v1/liquidez/diaria` | **Vertical II** | Demanda diaria predicha de efectivo por distrito cruzando **PaySim + Google Trends (Zero-Copy) + EDI**. |
 | `GET` | `/v1/operaciones/benchmark-sec` | **Vertical III** | Comparativa operativa de Lumina Bank vs. banca tradicional (**SEC Public Dataset Zero-Copy**). |
@@ -108,6 +110,28 @@ curl -s "${API_URL}/v1/infraestructura/congestion?limit=5" | python3 -m json.too
 ```
 
 > **Tip para tu sustentación y capturas:** abre `${API_URL}/docs` en tu navegador para mostrar **Swagger UI en vivo** ejecutando consultas reales contra BigQuery Gold y el motor antifraude.
+
+### Actualizar a `v2` (con Dashboard Ejecutivo en `/dashboard`)
+```bash
+# 1. Construir imagen v2 en Cloud Build -> Artifact Registry
+gcloud builds submit ./api \
+  --project=grupo5-data-lakehouse-ucsur26 \
+  --region=us-central1 \
+  --tag=us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api:v2
+
+# 2. Actualizar el servicio Cloud Run
+gcloud run deploy lumina-api \
+  --project=grupo5-data-lakehouse-ucsur26 \
+  --region=us-central1 \
+  --image=us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api:v2 \
+  --service-account=lumina-sa-api@grupo5-data-lakehouse-ucsur26.iam.gserviceaccount.com \
+  --set-env-vars="PROJECT_ID=grupo5-data-lakehouse-ucsur26,BQ_DATASET_GOLD=lumina_gold,BQ_LOCATION=US" \
+  --min-instances=0 \
+  --max-instances=10 \
+  --memory=512Mi \
+  --allow-unauthenticated
+```
+> Al finalizar, abre tu Dashboard Ejecutivo en vivo en: **`https://lumina-api-5mkftqnxqq-uc.a.run.app/dashboard`**
 
 ---
 

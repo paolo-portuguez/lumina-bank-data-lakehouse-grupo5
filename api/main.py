@@ -11,12 +11,16 @@ from __future__ import annotations
 import hashlib
 import os
 import time
+from pathlib import Path
 from typing import Any, Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from google.cloud import bigquery
 from pydantic import BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent
 
 PROJECT_ID = os.getenv("PROJECT_ID", "grupo5-data-lakehouse-ucsur26")
 BQ_DATASET_GOLD = os.getenv("BQ_DATASET_GOLD", "lumina_gold")
@@ -105,15 +109,26 @@ def root() -> dict[str, Any]:
         "servicio": "Lumina Bank — Data Lakehouse API",
         "proyecto_gcp": PROJECT_ID,
         "dataset_gold": BQ_DATASET_GOLD,
+        "dashboard_bi_en_vivo": "/dashboard",
         "documentacion_swagger": "/docs",
         "verticales": {
             "V1_fraude_resumen": "/v1/fraude/resumen",
+            "V1_fraude_serie_diaria": "/v1/fraude/serie-diaria",
             "V1_fraude_evaluar_tiempo_real": "/v1/fraude/evaluar (POST)",
             "V2_liquidez_diaria": "/v1/liquidez/diaria",
             "V3_benchmark_sec": "/v1/operaciones/benchmark-sec",
             "V4_salud_infraestructura": "/v1/infraestructura/congestion",
         },
     }
+
+
+@app.get("/dashboard", response_class=HTMLResponse, tags=["Exposición BI"])
+def executive_dashboard() -> HTMLResponse:
+    """Sirve el Dashboard Ejecutivo interactivo conectado en tiempo real a BigQuery Gold."""
+    html_path = BASE_DIR / "dashboard.html"
+    if not html_path.exists():
+        raise HTTPException(status_code=404, detail="Archivo dashboard.html no encontrado.")
+    return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
 
 
 @app.get("/health", tags=["Sistema"])
@@ -178,6 +193,36 @@ def resumen_fraude(
         "total_tipos": len(data),
         "resultados": data,
     }
+
+
+@app.get("/v1/fraude/serie-diaria", tags=["Vertical I • Tiempo Real & Fraude"])
+def serie_diaria_fraude(
+    distrito_id: Optional[int] = Query(default=None, ge=1, le=8, description="Filtrar por distrito (1..8)"),
+) -> dict[str, Any]:
+    """Devuelve la evolución diaria de transacciones, fraudes y latencia (destacando días de pago y Cyber Monday)."""
+    where_sql = "f.distrito_id = @distrito_id" if distrito_id is not None else "1 = 1"
+    params: list[bigquery.ScalarQueryParameter] = []
+    if distrito_id is not None:
+        params.append(bigquery.ScalarQueryParameter("distrito_id", "INT64", distrito_id))
+
+    sql = f"""
+        SELECT
+            f.fecha,
+            t.evento_feria_nombre,
+            t.es_dia_pago,
+            t.es_cyber_evento,
+            COUNT(*) AS total_tx,
+            SUM(f.es_fraude_confirmado) AS fraudes,
+            ROUND(SUM(f.monto), 2) AS volumen_usd,
+            ROUND(AVG(f.latencia_aprob_ms), 1) AS latencia_ms
+        FROM `{PROJECT_ID}.{BQ_DATASET_GOLD}.fact_transacciones_fraude` f
+        JOIN `{PROJECT_ID}.{BQ_DATASET_GOLD}.dim_tiempo` t
+          ON f.fecha_id = t.fecha_id
+        WHERE {where_sql}
+        GROUP BY 1, 2, 3, 4
+        ORDER BY f.fecha ASC
+    """
+    return {"distrito_id": distrito_id, "resultados": run_query(sql, params)}
 
 
 @app.post("/v1/fraude/evaluar", response_model=TransaccionEvaluarResponse, tags=["Vertical I • Tiempo Real & Fraude"])

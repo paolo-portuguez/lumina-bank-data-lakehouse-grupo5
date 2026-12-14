@@ -9,7 +9,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py .
+COPY main.py dashboard.html ./
 
 # Usuario no-root por seguridad bancaria en contenedores Cloud Run
 RUN useradd -m appuser && chown -R appuser:appuser /app
