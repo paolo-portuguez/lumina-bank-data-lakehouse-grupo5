@@ -14,7 +14,7 @@
 2. **Pestaña 2:** Consola GCP — **Cloud Storage** (`grupo5-data-lakehouse-ucsur26-silver/iceberg_warehouse/transactions_iceberg/`).
 3. **Pestaña 3:** Consola GCP — **BigQuery Studio** (`lumina_gold`).
 4. **Pestaña 4:** **Dashboard Ejecutivo en Vivo** (`https://lumina-api-5mkftqnxqq-uc.a.run.app/dashboard`).
-5. **Pestaña 5:** **Swagger API** (`https://lumina-api-5mkftqnxqq-uc.a.run.app/docs`) *(y opcionalmente tu enlace de Looker Studio)*.
+5. **Pestaña 5:** **Swagger API** (`https://lumina-api-5mkftqnxqq-uc.a.run.app/docs`).
 6. **Terminal abierta** en la raíz del repositorio `lumina-bank-data-lakehouse-grupo5`.
 
 ---
@@ -58,8 +58,8 @@
 
 ---
 
-### Minuto 4:15 – 5:00 | Swagger `/docs` (o Looker Studio) y Cierre
-- **Qué mostrar (Pestaña 5 — `/docs`):** mostrar la documentación OpenAPI autogenerada de los 6 endpoints (y tu tablero de Looker Studio si lo creaste).
+### Minuto 4:15 – 5:00 | Swagger `/docs` y Cierre
+- **Qué mostrar (Pestaña 5 — `/docs`):** mostrar la documentación OpenAPI autogenerada de los 7 endpoints conectados a `lumina_gold`.
 - **Cierre:** *"Con esto cerramos el flujo End-to-End completo: de eventos crudos y fuentes externas heterogéneas hasta decisiones antifraude en milisegundos, liquidez diaria y gobierno PII auditable por \$0.00018 por transacción."*
 
 ---
@@ -71,11 +71,11 @@
 | **1** | **Resumen ejecutivo — Alcance** | Unificación del Back-End Inteligente de Datos para **Lumina Bank** (12 bancos, 8 distritos, 9M+ clientes). Alcance: Ingesta híbrida, Lakehouse Medallion abierto, Modelo Estrella, Gobierno PII y API/BI sobre GCP + Terraform. |
 | **2** | **Situación actual** | 12 entidades en silos sin alertas antifraude compartidas; congestión en días de pago/Cyber Monday; 89% de clientes a `<8 km` de infraestructura física sin integración digital; alto costo por transacción en infraestructura rígida. |
 | **3** | **Criterios de éxito (KPIs)** | • Latencia autorización P99 `< 150 ms` (Hot `< 10 ms`)<br/>• Escalabilidad `1,200 → 15,000 TPS` (12.5×) con `0.00%` pérdida<br/>• Costo operativo objetivo `<= $0.00018 / tx` (~45–58% ahorro)<br/>• RPO `≈ 0 s` / RTO `< 5 min` en ruta crítica<br/>• 100% cuentas PII protegidas (SHA-256 + Policy Tags) |
-| **4** | **Productos tecnológicos a usar** | **IaC:** Terraform • **Ingesta:** Cloud Pub/Sub + DLQ, Cloud Run Jobs, Analytics Hub • **Procesamiento:** Dataflow (Beam), Dataproc Serverless (Spark), BigQuery SQL • **Storage:** GCS Bronze, **Apache Iceberg / BigLake Silver**, BigQuery Gold, Memorystore Redis • **Orquestación & Gobierno:** Cloud Workflows/Scheduler, Dataplex, Data Catalog Policy Tags, IAM, KMS • **Exposición:** FastAPI (Cloud Run) + Dashboard / Looker Studio. |
+| **4** | **Productos tecnológicos a usar** | **IaC:** Terraform • **Ingesta:** Cloud Pub/Sub + DLQ, Cloud Run Jobs, Analytics Hub • **Procesamiento:** Dataflow (Beam), Dataproc Serverless (Spark), BigQuery SQL • **Storage:** GCS Bronze, **Apache Iceberg / BigLake Silver**, BigQuery Gold, Memorystore Redis • **Orquestación & Gobierno:** Cloud Workflows/Scheduler, Dataplex, Data Catalog Policy Tags, IAM, KMS • **Exposición:** FastAPI + Dashboard Ejecutivo Web (Chart.js) en Cloud Run. |
 | **5** | **Dependencias, supuestos y fuera de scope** | **Fuera de scope:** Desarrollo del Front-End (apps móviles, UI de cajeros y biometría, ya adjudicados por Lumina Bank) y core contable legacy.<br/>**Dependencias/Supuestos:** Conectividad segura del Front-End vía HTTPS hacia FastAPI Cloud Run; provisión periódica de catálogos operativos (eventos/ferias) vía Google Drive; uso de datasets públicos US (`google_trends`, `sec_quarterly_financials`) y PaySim como proxy transaccional en el piloto. |
-| **6** | **Arquitectura final** | Diagrama End-to-End de `docs/index.html` / `Entrega_1_Lumina_Bank_Grupo5.pdf` (Multi-región `US` para datos + `us-central1` para cómputo, generando la estimación del primer año). |
+| **6** | **Arquitectura final** | Diagrama End-to-End de `docs/index.html` / `docs/Presentacion_Final_Lumina_Bank_Grupo5.pdf` (Multi-región `US` para datos + `us-central1` para cómputo, generando la estimación del primer año). |
 | **7** | **Calculadora de consumo (Año 1)** | **Producción (9M clientes, 42M tx/mes):** `$7,480 / mes` → **`$89,760 / año`** (`$0.00018 / tx`, ~58% ahorro vs. clústeres 24/7).<br/>**Entorno Piloto GCP desplegado (`grupo5-data-lakehouse-ucsur26`):** **`$0` en reposo** gracias a arquitectura serverless y flags Terraform (`enable_redis=false`, `scheduler_paused=true`). |
-| **8** | **Demo End-to-End** | Seguir el guion de 5 minutos de la Sección 1 + incluir capturas de: (1) GCS Silver `data/*.parquet` + `v0.metadata.json`, (2) BigQuery Gold 8 tablas, (3) Cloud Run `/dashboard` y `/docs`, (4) Looker Studio / Pub/Sub. |
+| **8** | **Demo End-to-End** | Seguir el guion de 5 minutos de la Sección 1 + evidencia en vivo de: (1) GCS Silver `data/*.parquet` + `v0.metadata.json`, (2) BigQuery Gold 12 objetos, (3) Cloud Run `/dashboard` y `/docs`, (4) Pub/Sub Streaming. |
 | **9** | **Conclusiones** | 1) **Apache Iceberg + BigLake** garantiza propiedad total del dato sin *vendor lock-in*; 2) El diseño híbrido (Hot + Medallion + Zero-Copy `US`) reduce el costo a `$0.00018/tx` soportando picos de 15,000 TPS; 3) **Terraform IaC** permite reproducir 74 recursos con mínimo privilegio y DRP determinístico. |
 | **10** | **Next Steps** | 1) Activar `enable_redis = true` (Standard HA) y Dataflow streaming continuo en producción; 2) Conectar modelos ML de fraude y predicción de efectivo en **Vertex AI** alimentados desde `lumina_silver`; 3) Habilitar **Cloud KMS (CMEK)** y **BigQuery Data Masking Policies** a nivel de Organización GCP; 4) Evaluar migración a **Cloud Composer** si superan +100 DAGs diarios. |
 
@@ -87,5 +87,4 @@
 - [ ] **GCS Bronze & Silver Iceberg:** vista en consola mostrando `iceberg_warehouse/transactions_iceberg/data/*.parquet` y `metadata/v0.metadata.json`.
 - [ ] **BigQuery Gold:** vista de las 8 tablas + 4 vistas BI en `lumina_gold` y resultado de una consulta *zero-copy* con SEC/Trends.
 - [ ] **Cloud Pub/Sub + Workflows:** captura de ejecución `SUCCEEDED` en Cloud Workflows y mensajes publicados/consumidos.
-- [ ] **Cloud Run (FastAPI):** captura del **Dashboard Ejecutivo en vivo (`/dashboard`)** mostrando los 4 gráficos + evaluación `BLOQUEAR_ALERTA_FRAUDE` y captura de **Swagger (`/docs`)**.
-- [ ] **Looker Studio:** captura del tablero conectado a `vw_bi_*` en `lumina_gold`.
+- [x] **Cloud Run (FastAPI):** Dashboard Ejecutivo en vivo (`/dashboard`) con los 4 gráficos + evaluación `BLOQUEAR_ALERTA_FRAUDE` y Swagger (`/docs`).

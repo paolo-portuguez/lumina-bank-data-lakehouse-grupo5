@@ -42,15 +42,12 @@
 * **Fecha límite Repositorio:** **29 de diciembre de 2026 — 5:00 pm**
 * **Sustentación y Demo Final:** **29 de diciembre de 2026, en clase** *(nota individual y grupal)*
 * **Componentes:**
-  - [x] **Capa de Exposición y Servicios (APIs):** API REST `FastAPI` (`api/`) construida con Cloud Build, almacenada en Artifact Registry (`lumina-docker`) y desplegada en **Cloud Run** con `lumina-sa-api`:
-    - **URL en vivo:** `https://lumina-api-5mkftqnxqq-uc.a.run.app` (Swagger: `https://lumina-api-5mkftqnxqq-uc.a.run.app/docs`)
-    - **Verificado:** `/health` → `status: OK`, `25,000` transacciones y `210` fraudes leídos en vivo desde `lumina_gold` (`452.9 ms`).
-  - [ ] **Tablero BI (Looker Studio):** conectar Looker Studio a `grupo5-data-lakehouse-ucsur26.lumina_gold` con 4 bloques/páginas para las 4 verticales de Lumina Bank.
-  - [ ] **Demostración de Caso de Uso Funcional:** guion de demo en vivo End-to-End (Streaming Pub/Sub → Silver Apache Iceberg → BigQuery Gold → API FastAPI Swagger → Looker Studio).
-  - [ ] **Paquete Final en Plataforma:**
-    - Informe detallado con capturas de pantalla reales (GCP Storage/Iceberg, BigQuery Gold, Cloud Run Swagger, Looker Studio y Terraform).
-    - Código de despliegue estructurado en GitHub *(prácticamente 100% completo)*.
-    - Presentación final (PowerPoint / Google Slides + `docs/index.html`) con los **10 puntos obligatorios**:
+  - [x] **Capa de Exposición y Servicios (APIs + Dashboard en Vivo):** API REST `FastAPI` (`api/`) desplegada en **Cloud Run** (`v2`) con `lumina-sa-api`:
+    - **Dashboard Ejecutivo en Vivo:** `https://lumina-api-5mkftqnxqq-uc.a.run.app/dashboard` (`HTTP 200`, 4 verticales + simulador antifraude SHA-256 en tiempo real).
+    - **Swagger Interactivo:** `https://lumina-api-5mkftqnxqq-uc.a.run.app/docs` (`/health` OK, `25,000` tx, `210` fraudes).
+  - [x] **Vistas BI en Gold:** 4 vistas SQL analíticas (`vw_bi_v1..v4`) materializadas en `lumina_gold` para consultas ejecutivas rápidas.
+  - [x] **Guion de Demo End-to-End:** documentado en `docs/GUION_DEMO_Y_PRESENTACION_FINAL.md`.
+  - [x] **Presentación Final Consolidada (HTML5 + PDF):** `docs/index.html` y `docs/Presentacion_Final_Lumina_Bank_Grupo5.pdf` cubriendo toda la arquitectura (sin Looker Studio), evidencia real en vivo y los **10 puntos obligatorios**:
       1. Resumen ejecutivo — Alcance de la Migración/Implementación
       2. Situación actual
       3. Criterios de éxito, performance, en formato KPI
@@ -128,8 +125,8 @@ SEC + Google Trends + EDI ────► BigQuery /          │   (PySpark) + 
   * **Gold (`Data Warehouse / Analítica`):** Esquema Estrella en `BigQuery` particionado y clusterizado para BI y APIs.
 * **Orquestación:** `Cloud Workflows + Cloud Scheduler` (serverless, bajo costo y 100% gestionado con Terraform; con ruta de evolución a `Cloud Composer / Apache Airflow`).
 * **Seguridad y Gobierno:** Encriptación TLS + `Cloud KMS` (CMEK), enmascaramiento PII con `Cloud DLP / Policy Tags`, acceso `IAM` de mínimo privilegio y dominios de datos en `Dataplex` (Fraude, Liquidez, Finanzas, Infraestructura).
-* **Exposición:** `FastAPI` (Python open source) en `Cloud Run` + tablero `Looker Studio`.
-* **Documentación Interactiva (Portafolio):** Portal HTML5 animado en `docs/index.html` (listo para GitHub Pages).
+* **Exposición:** `FastAPI` + **Dashboard Ejecutivo Web (Chart.js)** en `Cloud Run` (`https://lumina-api-5mkftqnxqq-uc.a.run.app/dashboard` y `/docs`).
+* **Presentación Final Consolidada:** Portal HTML5 animado en `docs/index.html` + PDF final `docs/Presentacion_Final_Lumina_Bank_Grupo5.pdf`.
 
 ---
 
