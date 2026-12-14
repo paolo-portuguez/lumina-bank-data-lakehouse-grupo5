@@ -18,6 +18,13 @@ echo "GCP_REGION           : ${GCP_REGION:-<no definido>}"
 echo "TF_VAR_project_id    : ${TF_VAR_project_id:-<no definido>}"
 echo ""
 
+# Asegura rutas comunes locales (gcloud SDK y binarios en ~/.local/bin)
+for dir in "$HOME/google-cloud-sdk/bin" "$HOME/.local/bin" "/opt/homebrew/bin"; do
+  if [ -d "$dir" ] && [[ ":$PATH:" != *":$dir:"* ]]; then
+    export PATH="$dir:$PATH"
+  fi
+done
+
 if ! command -v gcloud >/dev/null 2>&1; then
   echo "ERROR: 'gcloud' no está en el PATH. Ejecuta: source ~/.zshrc"
   exit 1
@@ -39,3 +46,17 @@ echo ""
 echo "=== Detalle del proyecto en GCP ==="
 gcloud projects describe "${PROJECT_ID:-$GCLOUD_PROJECT}" \
   --format="table(projectId,name,projectNumber,lifecycleState)"
+
+echo ""
+echo "=== Herramientas para Terraform ==="
+if command -v terraform >/dev/null 2>&1; then
+  echo "Terraform            : $(terraform version | head -n 1)"
+else
+  echo "Terraform            : <NO instalado> (instalar en ~/.local/bin o con Homebrew)"
+fi
+
+if [ -f "$HOME/.config/gcloud/application_default_credentials.json" ]; then
+  echo "GCP ADC (Terraform)  : OK ($HOME/.config/gcloud/application_default_credentials.json)"
+else
+  echo "GCP ADC (Terraform)  : <FALTA> — ejecuta: gcloud auth application-default login"
+fi

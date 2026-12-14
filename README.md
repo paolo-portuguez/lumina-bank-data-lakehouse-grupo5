@@ -42,6 +42,7 @@ databank-metropolitan-lumina/
 ├── docs/                   # Documentación interactiva HTML5 (GitHub Pages)
 │   └── index.html          # Portal visual animado de Arquitectura y Entrega 1
 ├── terraform/              # Infraestructura como Código (GCP: GCS, BigQuery, Iceberg, Pub/Sub, IAM)
+│   └── README.md           # Guía documentada de recursos Terraform y comandos de despliegue
 ├── pipelines/
 │   ├── streaming/          # Simulador PaySim + pipeline Dataflow / Apache Beam (Entrega 2)
 │   └── batch/              # Ingesta Google Drive + Spark Iceberg Silver + SQL Gold (Entrega 2)

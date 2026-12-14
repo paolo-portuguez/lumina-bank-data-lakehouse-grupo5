@@ -1,4 +1,9 @@
-# Copia este archivo a `terraform.tfvars` o usa las variables de entorno TF_VAR_project_id y TF_VAR_region
-project_id  = "grupo5-data-lakehouse-ucsur26"
-region      = "us-central1"
-environment = "dev"
+# Copia este archivo a `terraform.tfvars` (ignorado por Git) y ajusta tus valores:
+project_id                 = "grupo5-data-lakehouse-ucsur26"
+region                     = "us-central1"
+data_location              = "US"
+environment                = "dev"
+enable_redis               = false
+enable_kms                 = false
+enable_data_masking_policy = false
+scheduler_paused           = true
