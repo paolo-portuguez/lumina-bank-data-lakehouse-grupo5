@@ -902,98 +902,101 @@
         </div>
       </a>
       <nav class="nav-links">
-        <a href="#negocio">Negocio</a>
-        <a href="#arquitectura" class="active">Arquitectura Visual</a>
-        <a href="#glosario">Glosario de Servicios</a>
-        <a href="#integracion">Integración &amp; Estrella</a>
-        <a href="#stack">Stack &amp; Storage</a>
-        <a href="#costos">Escalabilidad &amp; Costos</a>
-        <a href="#resiliencia">DRP &amp; Gobierno</a>
+        <a href="#contexto" class="active">1. Contexto</a>
+        <a href="#solucion">2. Solución</a>
+        <a href="#arquitectura">3. Arquitectura</a>
+        <a href="#integracion">4. Integración</a>
+        <a href="#infraestructura">5. GCP &amp; Terraform</a>
+        <a href="#costos">6. Costos</a>
+        <a href="#resiliencia">7. DRP &amp; Gobierno</a>
+        <a href="#glosario">Anexo</a>
       </nav>
       <div class="badge-pill">
         <span class="pulse-dot"></span>
-        Blueprint v1.0 • Lakehouse Medallion
+        GCP Activo • 74 recursos Terraform
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- HERO -->
+    <!-- PORTADA EJECUTIVA -->
     <section id="inicio" class="hero">
-      <span class="section-tag">DataBank Metropolitan • Iniciativa Financiera Lumina • Portafolio de Arquitectura</span>
-      <h1><span class="gradient-text">Back-End Inteligente de Datos</span> para Lumina Bank</h1>
+      <span class="section-tag">Grupo 5 • Taller de Arquitectura Big Data • DataBank Metropolitan → Lumina Bank</span>
+      <h1>De 12 Bancos Fragmentados a un <span class="gradient-text">Back-End Inteligente de Datos</span></h1>
       <p class="lead">
-        Arquitectura <strong>Data Lakehouse con patrón Medallion (Bronze → Silver → Gold)</strong> y capa
-        <strong>Hot In-Memory</strong>, automatizada con <strong>Terraform</strong> sobre Google Cloud Platform y
-        estándares <strong>Open Source (Apache Iceberg, Apache Beam, Apache Spark, FastAPI)</strong> para unificar
-        12 entidades bancarias y más de 9 millones de clientes sin <em>vendor lock-in</em>.
+        En <strong>DataLandia</strong>, más de <strong>9 millones de clientes</strong> sufren congestión en días de pago,
+        alertas de fraude aisladas entre 12 bancos y brechas entre canales físicos y digitales. Para resolverlo, diseñamos
+        y desplegamos sobre <strong>Google Cloud Platform + Terraform</strong> un <strong>Data Lakehouse Medallion
+        (Bronze → Silver Apache Iceberg → Gold BigQuery)</strong> con <strong>Capa Hot In-Memory</strong>,
+        Open Source First y con soberanía total de los datos para <strong>Lumina Bank</strong>.
       </p>
-
-      <div class="hero-actions">
-        <a href="#arquitectura" class="btn btn-primary">Ver Arquitectura con Iconos Animados</a>
-        <a href="#glosario" class="btn btn-ghost">Explorar Glosario de Servicios</a>
-        <a href="#integracion" class="btn btn-ghost">Integración Multifuente &amp; Estrella</a>
-      </div>
 
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-value">9M+ Clientes</div>
-          <div class="kpi-label">Distribuidos en 8 distritos financieros de DataLandia</div>
+          <div class="kpi-label">Unificados en 8 distritos financieros de DataLandia</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-value">12 Bancos → 1</div>
-          <div class="kpi-label">Plataforma unificada y prevención antifraude compartida</div>
+          <div class="kpi-label">Prevención antifraude compartida y liquidez centralizada</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-value">&lt; 150 ms</div>
-          <div class="kpi-label">Latencia objetivo en autorización y detección en vivo</div>
+          <div class="kpi-label">Latencia objetivo en autorización y detección de fraude</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-value">100% IaC</div>
-          <div class="kpi-label">Terraform + Apache Iceberg (propiedad total de los datos)</div>
+          <div class="kpi-value">74 Recursos</div>
+          <div class="kpi-label">Desplegados en GCP con Terraform ($0 en reposo en dev)</div>
         </div>
       </div>
     </section>
 
-    <!-- 1. CONTEXTO Y 4 VERTICALES -->
-    <section id="negocio">
+    <!-- 1. CONTEXTO Y PROBLEMÁTICA -->
+    <section id="contexto">
       <div class="section-header">
         <div>
-          <span class="section-tag">01 • Contexto de Negocio</span>
-          <h2>Desafíos de DataBank Metropolitan y las 4 Verticales de Lumina Bank</h2>
+          <span class="section-tag">01 • Contexto y Problemática</span>
+          <h2>Situación Actual de DataBank Metropolitan y Desafíos del Negocio</h2>
         </div>
-        <span class="chip chip-violet">RFP Back-End Inteligente • Open Source First</span>
+        <span class="chip chip-rose">RFP Back-End Inteligente • Alcance del Equipo</span>
       </div>
 
-      <div class="grid-3" style="margin-bottom: 18px;">
+      <p class="lead" style="margin-bottom: 20px;">
+        <strong>DataBank Metropolitan</strong> opera hoy con <strong>12 entidades bancarias independientes</strong>.
+        Mientras el Front-End (apps móviles, cajeros y biometría) ya fue adjudicado, nuestro equipo es responsable del
+        <strong>Back-End Inteligente de Datos</strong> para unificar la operación bajo la iniciativa <strong>Lumina Bank</strong>.
+      </p>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
         <div class="card">
-          <span class="chip chip-rose">Dolor Actual</span>
-          <h3 style="margin-top: 10px;">Fragmentación y Congestión</h3>
-          <p>12 bancos desconectados que no comparten alertas de fraude ni perfiles de riesgo, sufriendo alta latencia en días de pago y cierres de mes.</p>
+          <span class="chip chip-rose">Problema 1 • Fragmentación</span>
+          <h3 style="margin-top: 10px;">Silos y Congestión en Picos</h3>
+          <p>Los 12 bancos no comparten alertas de fraude ni perfiles de riesgo. En días de pago, cierres de mes o Cyber Monday los sistemas sufren caídas y alta latencia.</p>
         </div>
         <div class="card">
-          <span class="chip chip-amber">Brecha Operativa</span>
-          <h3 style="margin-top: 10px;">Última Milla y Demografía</h3>
-          <p>El 89% de los clientes vive o trabaja a &lt;8 km de una oficina/cajero, pero sin integración multimodal entre atención humana y banca digital hiperpersonalizada.</p>
+          <span class="chip chip-amber">Problema 2 • Última Milla</span>
+          <h3 style="margin-top: 10px;">Brecha Física y Demográfica</h3>
+          <p>El 89% de los clientes vive o trabaja a &lt;8 km de una oficina o cajero, pero sin integración en tiempo real entre atención humana (adultos mayores) y banca 100% digital (jóvenes).</p>
         </div>
         <div class="card">
-          <span class="chip chip-emerald">Principio de Diseño</span>
-          <h3 style="margin-top: 10px;">Soberanía de Datos + Open Source</h3>
-          <p>El Front-End está desacoplado. Este Back-End prioriza <strong>tecnologías de código abierto</strong> y garantiza que <strong>Lumina Bank mantenga la propiedad total de sus datos</strong>.</p>
+          <span class="chip chip-emerald">Mandato del RFP</span>
+          <h3 style="margin-top: 10px;">Open Source y Propiedad de Datos</h3>
+          <p>La solución debe priorizar <strong>tecnologías abiertas</strong>, minimizar el costo operativo por transacción y garantizar que <strong>Lumina Bank conserve el control total de sus datos</strong>.</p>
         </div>
       </div>
 
+      <h3 style="margin-bottom: 12px; font-size: 1.08rem;">Las 4 Verticales de Negocio que Debe Resolver la Plataforma</h3>
       <div class="grid-4">
         <div class="card">
           <span class="chip chip-cyan">Vertical I • Streaming (ms)</span>
           <h3 style="margin-top: 10px;">Decisiones en Tiempo Real</h3>
-          <p>Autorización de transacciones, detección de fraude, saldos/límites al instante y geolocalización.</p>
+          <p>Autorización de transacciones, detección de fraude compartida, saldos/límites al instante y geolocalización.</p>
           <p style="margin-top: 10px; font-size: 12px; color: var(--cyan);"><strong>Fuente:</strong> PaySim (Banca Móvil)</p>
         </div>
         <div class="card">
           <span class="chip chip-emerald">Vertical II • Batch Diario</span>
           <h3 style="margin-top: 10px;">Planes Diarios de Liquidez</h3>
-          <p>Predicción diaria de efectivo por distrito cruzando mercados, ferias/festivos y búsquedas financieras.</p>
+          <p>Predicción diaria de efectivo por distrito cruzando mercados, ferias/festivos y tendencias de gasto.</p>
           <p style="margin-top: 10px; font-size: 12px; color: var(--emerald);"><strong>Fuentes:</strong> Google Trends + EDI + Google Drive + PaySim</p>
         </div>
         <div class="card">
@@ -1011,29 +1014,135 @@
       </div>
     </section>
 
-    <!-- 2. ARQUITECTURA VISUAL CON ICONOS OFICIALES ANIMADOS -->
+    <!-- 2. SOLUCIÓN PROPUESTA (PROBLEMA -> SOLUCIÓN) -->
+    <section id="solucion">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">02 • Solución Propuesta</span>
+          <h2>¿Qué Estamos Aplicando para Resolver el Problema?</h2>
+        </div>
+        <span class="chip chip-emerald">Data Lakehouse Medallion + Hot Layer + IaC</span>
+      </div>
+
+      <p class="lead" style="margin-bottom: 20px;">
+        Aplicamos una arquitectura <strong>híbrida (Tiempo Real + Batch)</strong> basada en un <strong>Data Lakehouse
+        abierto con patrón Medallion</strong> sobre GCP, separando la ruta crítica de milisegundos (<em>Hot Layer</em>)
+        de la analítica masiva y el benchmarking sectorial.
+      </p>
+
+      <div class="table-wrap" style="margin-bottom: 22px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Problema de DataBank Metropolitan</th>
+              <th>Solución Aplicada en Lumina Bank</th>
+              <th>Resultado Esperado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>12 bancos desconectados</strong> sin visibilidad común de fraude</td>
+              <td>Ingesta unificada vía <strong>Cloud Pub/Sub + Dataflow (Apache Beam)</strong> hacia <strong>Memorystore Redis</strong> y Lakehouse central.</td>
+              <td>Detección antifraude compartida en <code>&lt; 150 ms</code> P99.</td>
+            </tr>
+            <tr>
+              <td><strong>Caídas y latencia</strong> en días de pago y Cyber Monday</td>
+              <td>Servicios <strong>100% serverless con autoscaling</strong> (Pub/Sub, Dataflow, Dataproc Serverless, Cloud Run) + Dead Letter Queue.</td>
+              <td>Escala elástica de <code>1,200 → 15,000 TPS</code> con 0% pérdida.</td>
+            </tr>
+            <tr>
+              <td><strong>Riesgo de vendor lock-in</strong> y falta de auditoría</td>
+              <td><strong>Apache Iceberg + BigLake</strong> sobre GCS en multi-región <code>US</code> + Policy Tags PII con máscara dinámica <code>SHA256</code>.</td>
+              <td>ACID, <em>Time Travel</em> y soberanía total de los datos del banco.</td>
+            </tr>
+            <tr>
+              <td><strong>Fuentes externas dispersas</strong> (SEC, Trends, EDI, Drive)</td>
+              <td><strong>BigQuery Analytics Hub (Zero-Copy)</strong> en multi-región <code>US</code> + Modelo Estrella conformado en <code>lumina_gold</code>.</td>
+              <td>Cruce sin duplicar datos y menor costo por transacción.</td>
+            </tr>
+            <tr>
+              <td><strong>Despliegues manuales</strong> y riesgo en recuperación (DRP)</td>
+              <td><strong>Terraform IaC</strong> versionado en GitHub (74 recursos activos en <code>grupo5-data-lakehouse-ucsur26</code>).</td>
+              <td>Infraestructura reproducible en minutos y <code>$0</code> en reposo en dev.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 22px;">
+        <div class="card">
+          <span class="chip chip-cyan">Pilar 1 • Sin Vendor Lock-In</span>
+          <h3 style="margin-top: 10px;">Lakehouse con Apache Iceberg</h3>
+          <p>Los archivos viven en buckets de <strong>GCS</strong> bajo formato abierto <strong>Apache Iceberg / Parquet</strong> con transacciones ACID, <em>Time Travel</em> para auditoría y evolución segura de esquemas.</p>
+        </div>
+        <div class="card">
+          <span class="chip chip-rose">Pilar 2 • Velocidad Dual</span>
+          <h3 style="margin-top: 10px;">Ruta Caliente (&lt;10 ms) + Analítica</h3>
+          <p><strong>Memorystore for Redis</strong> resuelve saldos, límites y bloqueos antifraude en milisegundos, mientras el Lakehouse procesa millones de registros históricos sin encarecer la operación.</p>
+        </div>
+        <div class="card">
+          <span class="chip chip-emerald">Pilar 3 • Zero-Copy &amp; Serverless</span>
+          <h3 style="margin-top: 10px;">Eficiencia por Transacción</h3>
+          <p>Consultamos <strong>Google Trends, SEC y EDI</strong> directo en BigQuery (<code>US</code>) sin copiar terabytes, con cómputo que escala a cero cuando no hay carga batch.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Capa de Datos</th><th>Motor / Ubicación GCP</th><th>Formato</th><th>Rol en la Solución</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Hot (Tiempo Real)</strong></td>
+              <td>Memorystore for Redis (<code>us-central1</code>)</td>
+              <td><code>Key-Value / Hash RAM</code></td>
+              <td>Saldos, límites diarios y reglas antifraude activas en <code>&lt;10 ms</code> (activable con <code>enable_redis</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Bronze (Raw)</strong></td>
+              <td>GCS <code>-bronze</code> (Multi-región <code>US</code>)</td>
+              <td><code>Avro</code> / <code>Parquet</code> / <code>CSV</code></td>
+              <td>Copia inmutable con versionado y Lifecycle automático a Nearline (90d) y Coldline (365d).</td>
+            </tr>
+            <tr>
+              <td><strong>Silver (Lakehouse)</strong></td>
+              <td>GCS <code>-silver</code> + BigLake (<code>US</code>)</td>
+              <td><code>Apache Iceberg (Parquet)</code></td>
+              <td>Limpieza, cruce multifuente, ACID, <em>Time Travel</em> y protección PII (Policy Tags SHA256).</td>
+            </tr>
+            <tr>
+              <td><strong>Gold (Analítica)</strong></td>
+              <td>BigQuery <code>lumina_gold</code> (<code>US</code>)</td>
+              <td><code>Modelo Estrella</code></td>
+              <td>Tablas particionadas/clusterizadas listas para FastAPI, Looker Studio y <em>zero-copy JOIN</em> con SEC/Trends/EDI.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. ARQUITECTURA VISUAL CON ICONOS OFICIALES ANIMADOS -->
     <section id="arquitectura">
       <div class="section-header">
         <div>
-          <span class="section-tag">02 • Blueprint End-to-End</span>
-          <h2>Arquitectura Visual Data Lakehouse Medallion (Iconos Oficiales)</h2>
+          <span class="section-tag">03 • Arquitectura End-to-End</span>
+          <h2>Mapa Visual del Data Lakehouse Medallion</h2>
         </div>
-        <span class="chip chip-cyan">Haz clic en cualquier icono para inspeccionar su función</span>
+        <span class="chip chip-cyan">Haz clic en cualquier icono para ver su rol y recurso Terraform</span>
       </div>
 
       <div class="arch-shell" id="archShell">
-        <!-- Toolbar -->
+        <!-- Toolbar limpia: solo simulador de carga y filtro principal -->
         <div class="arch-toolbar">
           <div class="control-group">
             <button class="ctrl-btn active" id="btnNormal" onclick="setTrafficMode('normal')">Día Normal (1,200 TPS)</button>
-            <button class="ctrl-btn" id="btnPeak" onclick="setTrafficMode('peak')">Simular Pico Cyber Monday / Día de Pago (15,000 TPS)</button>
+            <button class="ctrl-btn" id="btnPeak" onclick="setTrafficMode('peak')">Simular Pico Cyber Monday / Pago (15,000 TPS)</button>
           </div>
           <div class="control-group">
-            <button class="ctrl-btn active" data-filter="all" onclick="setFlowFilter('all', this)">Todos</button>
-            <button class="ctrl-btn" data-filter="streaming" onclick="setFlowFilter('streaming', this)">Streaming</button>
-            <button class="ctrl-btn" data-filter="batch" onclick="setFlowFilter('batch', this)">Batch / Lakehouse</button>
-            <button class="ctrl-btn" data-filter="gov" onclick="setFlowFilter('gov', this)">IaC &amp; Gobierno</button>
-            <button class="ctrl-btn" id="btnPause" onclick="togglePause()">Pausar</button>
+            <button class="ctrl-btn active" data-filter="all" onclick="setFlowFilter('all', this)">Todo el Flujo</button>
+            <button class="ctrl-btn" data-filter="streaming" onclick="setFlowFilter('streaming', this)">Solo Streaming</button>
+            <button class="ctrl-btn" data-filter="batch" onclick="setFlowFilter('batch', this)">Solo Batch / Lakehouse</button>
           </div>
         </div>
 
@@ -1377,39 +1486,10 @@
               <p id="insPitch" style="margin-top: 8px;"></p>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-              <span style="font-size: 12px; color: var(--text-secondary);">Haz clic en cualquier icono del mapa para cambiar.</span>
-              <a href="#glosario" class="locate-btn" style="text-decoration:none;">Ver glosario completo ↓</a>
+              <span style="font-size: 12px; color: var(--text-secondary);">Haz clic en cualquier icono del mapa para inspeccionar otro servicio.</span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- 3. GLOSARIO VISUAL DE SERVICIOS (NUEVA SECCIÓN INTERACTIVA) -->
-    <section id="glosario">
-      <div class="section-header">
-        <div>
-          <span class="section-tag">03 • Guía de Referencia Clara</span>
-          <h2>Glosario Visual: ¿Para Qué Sirve Cada Servicio de la Arquitectura?</h2>
-        </div>
-        <span class="chip chip-emerald">20 servicios explicados en lenguaje claro + analogía práctica</span>
-      </div>
-
-      <div class="glossary-toolbar">
-        <div class="control-group" id="glossFilters">
-          <button class="ctrl-btn active" onclick="filterGlossary('all', this)">Todos (20)</button>
-          <button class="ctrl-btn" onclick="filterGlossary('Orígenes', this)">Orígenes</button>
-          <button class="ctrl-btn" onclick="filterGlossary('Ingesta', this)">Ingesta</button>
-          <button class="ctrl-btn" onclick="filterGlossary('Procesamiento', this)">Procesamiento</button>
-          <button class="ctrl-btn" onclick="filterGlossary('Almacenamiento', this)">Almacenamiento</button>
-          <button class="ctrl-btn" onclick="filterGlossary('Exposición', this)">Exposición</button>
-          <button class="ctrl-btn" onclick="filterGlossary('Transversal', this)">IaC, Orquestación y Gobierno</button>
-        </div>
-        <input type="text" id="glossSearch" class="search-input" placeholder="Buscar servicio (ej. Iceberg, Redis, Terraform)..." oninput="renderGlossary()" />
-      </div>
-
-      <div class="glossary-grid" id="glossaryGrid">
-        <!-- Rendered dynamically from serviceCatalog so icons & definitions stay 100% synced -->
       </div>
     </section>
 
@@ -1562,134 +1642,82 @@
       </div>
     </section>
 
-    <!-- 5. JUSTIFICACIÓN DEL STACK, FORMATOS Y ORQUESTACIÓN -->
-    <section id="stack">
+    <!-- 5. DESPLIEGUE REAL EN GCP CON TERRAFORM (SIN PESTAÑAS OCULTAS) -->
+    <section id="infraestructura">
       <div class="section-header">
         <div>
-          <span class="section-tag">05 • Sustentación Técnica</span>
-          <h2>Justificación del Stack Lakehouse, Formatos Medallion y Orquestación</h2>
+          <span class="section-tag">05 • Infraestructura Real en GCP (IaC)</span>
+          <h2>Despliegue Declarativo con Terraform y Decisión de Orquestación</h2>
         </div>
-        <span class="chip chip-amber">GCP Serverless + Código Abierto</span>
+        <span class="chip chip-emerald">Proyecto GCP: grupo5-data-lakehouse-ucsur26 • 74 Recursos Activos</span>
       </div>
 
-      <div class="tabs">
-        <button class="tab-btn active" onclick="openTab('tabLakehouse', this)">¿Por qué Lakehouse + Iceberg?</button>
-        <button class="tab-btn" onclick="openTab('tabFormats', this)">Formatos por Capa Medallion</button>
-        <button class="tab-btn" onclick="openTab('tabOrch', this)">Orquestación: Workflows vs. Composer</button>
-        <button class="tab-btn" onclick="openTab('tabTerraform', this)">Automatización con Terraform</button>
-      </div>
-
-      <div id="tabLakehouse" class="tab-panel active">
-        <div class="grid-3">
-          <div class="card">
-            <span class="chip chip-cyan">Sin Vendor Lock-In</span>
-            <h3 style="margin-top: 10px;">Propiedad Total de los Datos</h3>
-            <p>Los archivos viven en buckets de <strong>GCS</strong> bajo formato abierto <strong>Apache Iceberg / Parquet</strong>. Lumina Bank mantiene el control absoluto de su información sin quedar atada a motores propietarios.</p>
-          </div>
-          <div class="card">
-            <span class="chip chip-emerald">Auditoría Bancaria</span>
-            <h3 style="margin-top: 10px;">ACID y Time Travel</h3>
-            <p>A diferencia de un Data Lake tradicional, <strong>Apache Iceberg</strong> ofrece transacciones ACID, viajes en el tiempo (<em>Time Travel</em>) para auditorías y evolución segura de esquemas sin reescribir terabytes.</p>
-          </div>
-          <div class="card">
-            <span class="chip chip-rose">Velocidad Dual</span>
-            <h3 style="margin-top: 10px;">Lakehouse + Capa Hot</h3>
-            <p>El Lakehouse resuelve analítica histórica masiva a bajo costo, mientras <strong>Memorystore for Redis</strong> responde autorizaciones y alertas de fraude en <code>&lt;10 ms</code>.</p>
-          </div>
+      <div class="grid-2" style="margin-bottom: 22px;">
+        <div class="card">
+          <h3>Archivos Terraform Desplegados en <code>terraform/</code></h3>
+          <p>Toda la plataforma base se aprovisionó de forma reproducible con <strong>Terraform v1.17 + Provider Google v6.50</strong>:</p>
+          <ul style="margin: 12px 0 0 18px; color: var(--text-secondary); font-size: 13.5px; display: grid; gap: 6px;">
+            <li><code>apis.tf</code>: Habilitación declarativa de 19 APIs de GCP (BigQuery, BigLake, Pub/Sub, Dataflow, Dataproc, Cloud Run, Workflows, DLP, Data Catalog).</li>
+            <li><code>storage.tf</code>: Buckets GCS <code>-bronze</code> y <code>-silver</code> en multi-región <code>US</code> (versionado + Lifecycle 90d Nearline / 365d Coldline) y <code>-temp</code> en <code>us-central1</code> (auto-borrado 7d).</li>
+            <li><code>bigquery.tf</code>: Datasets <code>lumina_bronze</code>, <code>lumina_silver</code> y <code>lumina_gold</code> (<code>US</code>) + conexión BigLake <code>lumina-biglake-iceberg</code> con permisos IAM en GCS.</li>
+            <li><code>pubsub.tf</code>: Tópicos <code>lumina-transactions-stream</code>, <code>lumina-atm-telemetry-stream</code> y <strong>Dead Letter Queue</strong> (<code>lumina-streaming-dlq</code>) con reintentos exponenciales.</li>
+            <li><code>iam.tf</code>: 4 Service Accounts de mínimo privilegio (<code>ingestion</code>, <code>pipelines</code>, <code>orchestrator</code>, <code>api</code>) + Artifact Registry <code>lumina-docker</code>.</li>
+            <li><code>governance.tf</code>: Taxonomía Data Catalog, Policy Tags PII y máscara dinámica <strong>SHA256</strong> (<code>lumina_pii_sha256_mask</code>) + KMS CMEK opcional.</li>
+            <li><code>orchestration.tf</code> &amp; <code>hot_layer.tf</code>: <code>lumina-medallion-orchestrator</code> (Cloud Workflows verificado <code>SUCCEEDED</code>), Scheduler diario (<code>PAUSED</code>) y Redis controlado con <code>enable_redis = false</code>.</li>
+          </ul>
         </div>
-      </div>
 
-      <div id="tabFormats" class="tab-panel">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Capa</th><th>Almacenamiento</th><th>Formato</th><th>Justificación Técnica</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Hot (Tiempo Real)</strong></td>
-                <td>Memorystore for Redis</td>
-                <td><code>Key-Value / Hash RAM</code></td>
-                <td>Lecturas y escrituras en milisegundos para saldos, límites diarios y reglas antifraude activas.</td>
-              </tr>
-              <tr>
-                <td><strong>Bronze (Raw)</strong></td>
-                <td>Cloud Storage (GCS)</td>
-                <td><code>Avro</code> / <code>Parquet</code> / <code>CSV</code></td>
-                <td>Avro soporta streaming con evolución de esquema; Parquet comprime 5×–10×; CSV conserva archivos originales de Google Drive.</td>
-              </tr>
-              <tr>
-                <td><strong>Silver (Lakehouse)</strong></td>
-                <td>GCS + BigLake Metastore</td>
-                <td><code>Apache Iceberg (Parquet)</code></td>
-                <td>Tablas abiertas con transacciones ACID, particionamiento oculto, enmascaramiento PII y lectura desde Spark y BigQuery.</td>
-              </tr>
-              <tr>
-                <td><strong>Gold (Curated)</strong></td>
-                <td>BigQuery</td>
-                <td><code>Modelo Estrella</code></td>
-                <td>Particionado por fecha y clusterizado por <code>distrito_id</code> y <code>banco_id</code> para BI sub-segundo y menor escaneo.</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="card">
+          <h3>Decisiones Clave de Despliegue y Control de Costos</h3>
+          <div style="display: grid; gap: 12px; margin-top: 14px;">
+            <div class="meta-box">
+              <span>Ubicación Dual: Datos en US + Cómputo en us-central1</span>
+              <strong>BigQuery y GCS Bronze/Silver en multi-región <code>US</code> garantizan <em>zero-copy JOIN</em> con SEC, Google Trends y EDI, compatibilidad 100% con Apache Iceberg y HA multi-región.</strong>
+            </div>
+            <div class="meta-box">
+              <span>Gobierno y Mínimo Privilegio Validados en Vivo</span>
+              <strong><code>lumina-sa-orchestrator</code> opera con <code>bigquery.jobUser</code> + <code>bigquery.metadataViewer</code> (sin acceso a filas sensibles), verificado en ejecución real de Cloud Workflows.</strong>
+            </div>
+            <div class="meta-box">
+              <span>FinOps $0 en Reposo en Entorno Dev</span>
+              <strong>Flags <code>enable_redis = false</code>, <code>enable_kms = false</code> y <code>scheduler_paused = true</code> mantienen el entorno activo sin cargos fijos por hora hasta las demos en vivo.</strong>
+            </div>
+            <div class="meta-box">
+              <span>DRP Determinístico y Zero Drift</span>
+              <strong>Todo cambio pasa por <code>terraform plan</code> y GitHub, permitiendo reconstruir el ambiente completo en minutos ante cualquier contingencia.</strong>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div id="tabOrch" class="tab-panel">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Criterio</th><th>Cloud Workflows + Cloud Scheduler (Elegido)</th><th>Cloud Composer / Apache Airflow (Evolución Enterprise)</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Modelo de Costo</strong></td>
-                <td><strong>Serverless pago por paso</strong> (~$0 – $5/mes). Escala a cero.</td>
-                <td>Clúster GKE activo 24/7 (~$300+/mes de costo base mínimo).</td>
-              </tr>
-              <tr>
-                <td><strong>Despliegue Terraform</strong></td>
-                <td>&lt; 10 segundos en <code>terraform apply</code>. Cero mantenimiento.</td>
-                <td>20–30 minutos de aprovisionamiento y gestión continua.</td>
-              </tr>
-              <tr>
-                <td><strong>Integración Medallion</strong></td>
-                <td>Invoca nativamente Cloud Run Jobs, Dataproc Serverless (Spark Iceberg) y BigQuery SQL.</td>
-                <td>Ecosistema extenso de DAGs Python open source y conectores multi-cloud.</td>
-              </tr>
-              <tr>
-                <td><strong>Decisión</strong></td>
-                <td><span class="chip chip-emerald">Óptimo para minimizar costo por transacción</span></td>
-                <td><span class="chip chip-violet">Ruta de evolución si escala a +100 DAGs complejos</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="tabTerraform" class="tab-panel">
-        <div class="grid-2">
-          <div class="card">
-            <h3>Módulos Terraform del Repositorio</h3>
-            <p>Toda la infraestructura se versiona en <code>terraform/</code> para replicar ambientes <strong>dev / qa / prod</strong> en minutos:</p>
-            <ul style="margin: 12px 0 0 18px; color: var(--text-secondary); font-size: 13.5px;">
-              <li><code>storage.tf</code>: Buckets GCS (<code>bronze</code>, <code>silver-iceberg</code>, <code>scripts</code>) con reglas Lifecycle.</li>
-              <li><code>bigquery_iceberg.tf</code>: Datasets Medallion, conexión BigLake y tablas Apache Iceberg.</li>
-              <li><code>streaming.tf</code>: Tópicos y suscripciones Cloud Pub/Sub + Dead Letter Queue (DLQ).</li>
-              <li><code>compute_orch.tf</code>: Cloud Workflows, Cloud Scheduler y servicio Cloud Run (FastAPI).</li>
-              <li><code>security_iam.tf</code>: Service Accounts de mínimo privilegio, KMS (CMEK) y Policy Tags PII.</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>Impacto FinOps y Continuidad</h3>
-            <p>Terraform refuerza tanto la <strong>Optimización de Costos</strong> como el <strong>Plan de Recuperación (DRP)</strong>:</p>
-            <ul style="margin: 12px 0 0 18px; color: var(--text-secondary); font-size: 13.5px;">
-              <li><strong>Zero Configuration Drift:</strong> cambios trazables mediante Pull Requests en GitHub.</li>
-              <li><strong>DRP determinístico:</strong> reconstrucción rápida del entorno completo en región secundaria (<code>us-east1</code>).</li>
-              <li><strong>Ahorro en Dev/QA:</strong> <code>terraform destroy</code> apaga ambientes de prueba fuera de uso.</li>
-            </ul>
-          </div>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Criterio de Orquestación</th><th>Cloud Workflows + Cloud Scheduler (Implementado)</th><th>Cloud Composer / Apache Airflow (Evolución Enterprise)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Modelo de Costo</strong></td>
+              <td><strong>Serverless pago por paso</strong> (~$0 – $5/mes). Escala a cero en reposo.</td>
+              <td>Clúster GKE activo 24/7 (~$300+/mes de costo base mínimo).</td>
+            </tr>
+            <tr>
+              <td><strong>Despliegue Terraform</strong></td>
+              <td>&lt; 10 segundos en <code>terraform apply</code>. Cero mantenimiento de nodos.</td>
+              <td>20–30 minutos de aprovisionamiento y gestión continua.</td>
+            </tr>
+            <tr>
+              <td><strong>Integración Medallion</strong></td>
+              <td>Coordina Cloud Run Jobs, Dataproc Serverless (Spark Iceberg) y BigQuery SQL.</td>
+              <td>Ecosistema extenso de DAGs Python open source y conectores multi-cloud.</td>
+            </tr>
+            <tr>
+              <td><strong>Decisión Arquitectónica</strong></td>
+              <td><span class="chip chip-emerald">Óptimo para minimizar costo por transacción</span></td>
+              <td><span class="chip chip-violet">Ruta de evolución si escala a +100 DAGs complejos</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -1702,7 +1730,7 @@
         </div>
         <div class="control-group">
           <button class="ctrl-btn active" id="btnCostProd" onclick="setCostEnv('prod')">Producción Lumina (9M clientes)</button>
-          <button class="ctrl-btn" id="btnCostDemo" onclick="setCostEnv('demo')">Entorno Sandbox / Piloto (MVP)</button>
+          <button class="ctrl-btn" id="btnCostDemo" onclick="setCostEnv('demo')">Entorno GCP Actual (Piloto Dev)</button>
         </div>
       </div>
 
@@ -1740,7 +1768,7 @@
           <ul style="margin: 14px 0 0 18px; color: var(--text-secondary); font-size: 13.8px; display: grid; gap: 10px;">
             <li><strong>Serverless + Scale-to-Zero:</strong> Dataproc Serverless, Cloud Run y Cloud Workflows facturan solo durante ejecución, eliminando capacidad ociosa.</li>
             <li><strong>Zero-Copy con Analytics Hub:</strong> SEC, Google Trends y EDI se consultan directamente en BigQuery sin pagar almacenamiento duplicado.</li>
-            <li><strong>GCS Storage Lifecycle (Bronze):</strong> Transición automática de raw data a <em>Nearline</em> (30 días) y <em>Coldline/Archive</em> (180 días) para auditoría económica.</li>
+            <li><strong>GCS Storage Lifecycle (Bronze):</strong> Transición automática de raw data a <em>Nearline</em> (90 días) y <em>Coldline</em> (365 días), más borrado automático a los 7 días en el bucket <code>-temp</code>.</li>
             <li><strong>Particionado + Clustering en Iceberg &amp; BigQuery:</strong> Reduce hasta 85% los bytes escaneados por consulta en tableros BI.</li>
             <li><strong>Autoscaling en Picos:</strong> Dataflow y Cloud Run absorben días de pago y Cyber Monday y retornan a base mínima al finalizar el pico.</li>
           </ul>
@@ -1780,12 +1808,12 @@
                 </tr>
                 <tr>
                   <td><strong>Lakehouse (GCS / Iceberg)</strong></td>
-                  <td>GCS Dual-Region (<code>us-central1</code> + <code>us-east1</code>) + Snapshots Iceberg (<em>Time Travel</em> ante corrupción lógica).</td>
+                  <td>GCS Multi-Región <code>US</code> con versionado activo + Snapshots Iceberg (<em>Time Travel</em> ante corrupción lógica).</td>
                   <td>RPO ≈ 0s<br/>RTO &lt; 15 min</td>
                 </tr>
                 <tr>
                   <td><strong>BigQuery Gold</strong></td>
-                  <td>Replicación cross-region + reconstrucción desde Silver Iceberg + Terraform IaC.</td>
+                  <td>Multi-Región <code>US</code> + reconstrucción determinística desde Silver Iceberg y Terraform IaC.</td>
                   <td>RPO &lt; 15 min<br/>RTO &lt; 30 min</td>
                 </tr>
               </tbody>
@@ -1818,50 +1846,78 @@
       </div>
     </section>
 
-    <!-- 8. ROADMAP -->
+    <!-- 8. ROADMAP Y ESTADO ACTUAL -->
     <section id="roadmap">
       <div class="section-header">
         <div>
-          <span class="section-tag">08 • Hoja de Ruta del Proyecto</span>
-          <h2>Fases de Implementación y Evolución</h2>
+          <span class="section-tag">08 • Estado Actual y Hoja de Ruta</span>
+          <h2>Avance Real en GCP y Siguientes Entregables</h2>
         </div>
-        <span class="chip chip-cyan">Portafolio GitHub + GitHub Pages</span>
+        <span class="chip chip-emerald">Infraestructura Base Desplegada y Validada</span>
       </div>
 
       <div class="timeline">
         <div class="step-card current">
-          <span class="chip chip-cyan">Fase 1 • Arquitectura &amp; Blueprint</span>
-          <h3 style="margin-top: 10px;">Diseño, Sustentación y Portal Visual</h3>
+          <span class="chip chip-emerald">Fase 1 + Base IaC • Completado</span>
+          <h3 style="margin-top: 10px;">Blueprint, Sustentación y Despliegue GCP</h3>
           <ul>
-            <li>Arquitectura Data Lakehouse Medallion animada con iconos oficiales.</li>
-            <li>Glosario interactivo de servicios y estrategia de Integración Multifuente.</li>
-            <li>Sustentación de Stack, Escalabilidad, FinOps y DRP/HA.</li>
+            <li>Arquitectura Data Lakehouse Medallion, Integración Multifuente y FinOps/DRP.</li>
+            <li><strong>74 recursos desplegados con Terraform</strong> en <code>grupo5-data-lakehouse-ucsur26</code>.</li>
+            <li>Policy Tags PII (SHA256), BigLake Iceberg y <code>Cloud Workflows</code> validado (<code>SUCCEEDED</code>).</li>
           </ul>
         </div>
         <div class="step-card">
-          <span class="chip chip-amber">Fase 2 • IaC y Pipelines Híbridos</span>
-          <h3 style="margin-top: 10px;">Terraform, Streaming y Lakehouse</h3>
+          <span class="chip chip-amber">Fase 2 (22 Dic) • En Curso</span>
+          <h3 style="margin-top: 10px;">Pipelines Híbridos y Carga de Datos</h3>
           <ul>
-            <li>Despliegue GCP automatizado con módulos <strong>Terraform</strong>.</li>
-            <li>Simulador PaySim → Pub/Sub → Dataflow (detección de fraude en vivo).</li>
-            <li>Ingesta Drive + Spark Serverless → <strong>Apache Iceberg Silver</strong> + Gold Estrella.</li>
+            <li>Carga de maestros (12 bancos, 8 distritos, eventos) y muestra PaySim a GCS Bronze.</li>
+            <li>Simulador PaySim → Pub/Sub → Dataflow (detección de fraude en tiempo real).</li>
+            <li>Transformación Silver <strong>Apache Iceberg</strong> + Modelo Estrella Gold (cruce Trends/SEC).</li>
           </ul>
         </div>
         <div class="step-card">
-          <span class="chip chip-emerald">Fase 3 • Exposición y Demo End-to-End</span>
-          <h3 style="margin-top: 10px;">APIs, BI y Calculadora Anual</h3>
+          <span class="chip chip-cyan">Fase 3 (29 Dic) • Entrega Final</span>
+          <h3 style="margin-top: 10px;">APIs, Looker Studio y Demo End-to-End</h3>
           <ul>
-            <li>API <strong>FastAPI en Cloud Run</strong> conectada a Redis y BigQuery Gold.</li>
-            <li>Dashboards en <strong>Looker Studio</strong> para las 4 verticales del negocio.</li>
-            <li>Demo End-to-End funcional y modelo de consumo del primer año.</li>
+            <li>API <strong>FastAPI en Cloud Run</strong> conectada a capa Hot y BigQuery Gold.</li>
+            <li>Dashboards en <strong>Looker Studio</strong> para las 4 verticales de Lumina Bank.</li>
+            <li>Demo End-to-End en vivo, calculadora anual y presentación ejecutiva final.</li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <!-- ANEXO: GLOSARIO VISUAL -->
+    <section id="glosario">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Anexo • Material de Referencia</span>
+          <h2>Glosario Visual de Servicios de la Arquitectura</h2>
+        </div>
+        <span class="chip chip-emerald">20 servicios explicados en lenguaje claro + analogía práctica</span>
+      </div>
+
+      <div class="glossary-toolbar">
+        <div class="control-group" id="glossFilters">
+          <button class="ctrl-btn active" onclick="filterGlossary('all', this)">Todos (20)</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Orígenes', this)">Orígenes</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Ingesta', this)">Ingesta</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Procesamiento', this)">Procesamiento</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Almacenamiento', this)">Almacenamiento</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Exposición', this)">Exposición</button>
+          <button class="ctrl-btn" onclick="filterGlossary('Transversal', this)">IaC, Orquestación y Gobierno</button>
+        </div>
+        <input type="text" id="glossSearch" class="search-input" placeholder="Filtrar servicio (ej. Iceberg, Pub/Sub, Terraform)..." oninput="renderGlossary()" />
+      </div>
+
+      <div class="glossary-grid" id="glossaryGrid">
+        <!-- Renderizado dinámicamente desde serviceCatalog -->
       </div>
     </section>
   </main>
 
   <footer>
-    Lumina Bank (DataBank Metropolitan) • Arquitectura Enterprise Data Lakehouse Medallion sobre GCP + Terraform + Apache Iceberg
+    Lumina Bank (DataBank Metropolitan) • Grupo 5 • Data Lakehouse Medallion en GCP (grupo5-data-lakehouse-ucsur26) + Terraform + Apache Iceberg
   </footer>
 
   <script>
@@ -2036,10 +2092,10 @@
         whatIs: 'Base de datos en memoria RAM de ultra baja latencia compatible con Redis/Valkey open source.',
         role: 'Almacena el estado "caliente" necesario para autorizar transacciones en menos de 10 ms: saldos disponibles, límites diarios, geolocalización reciente y bloqueos antifraude.',
         analogy: 'Es "llevar el efectivo en el bolsillo" (acceso instantáneo en milisegundos) en vez de ir hasta la bóveda principal por cada compra.',
-        tech: 'Redis / Valkey (Standard HA Multi-Zona)',
+        tech: 'Redis 7.0 (Standard HA Prod / BASIC Dev)',
         verticals: 'Vertical I (Autorización y Fraude)',
-        tf: 'google_redis_instance',
-        cost: 'Dimensionado solo para datos calientes (TTL corto)',
+        tf: 'hot_layer.tf (google_redis_instance • enable_redis=false)',
+        cost: '$0 en dev (toggle); dimensionado en prod',
         pitch: '"El Lakehouse es ideal para analítica masiva, pero autorizar un pago exige menos de 10 ms; Memorystore cubre exactamente esa ruta crítica In-Memory."'
       },
       {
@@ -2052,9 +2108,9 @@
         whatIs: 'Almacenamiento de objetos escalable, durable (99.999999999%) y muy económico para guardar cualquier volumen de archivos.',
         role: 'Constituye la capa Bronze inmutable del Data Lake, guardando datos crudos tal como llegaron en formatos abiertos (Parquet, Avro, CSV) con políticas Lifecycle.',
         analogy: 'Es el "archivo histórico inmutable": guarda el comprobante original exacto por si algún día se necesita auditar o reprocesar todo.',
-        tech: 'GCS Dual-Region (Parquet / Avro / CSV)',
+        tech: 'GCS Multi-Región US (Parquet / Avro / CSV)',
         verticals: 'Todas (Fuente histórica inmutable)',
-        tf: 'google_storage_bucket + lifecycle_rule',
+        tf: 'storage.tf (google_storage_bucket.bronze • 90d/365d)',
         cost: '~$0.02/GB Standard → ~$0.004/GB Coldline',
         pitch: '"Bronze en GCS asegura trazabilidad total y costos mínimos de almacenamiento gracias a formatos comprimidos y reglas automáticas de archivado."'
       },
@@ -2068,9 +2124,9 @@
         whatIs: 'Formato de tabla abierta (open table format) que añade capacidades de base de datos transaccional directamente sobre archivos Parquet en Cloud Storage.',
         role: 'Convierte nuestro Data Lake en un Data Lakehouse real: datos limpios, PII enmascarado, transacciones ACID, Time Travel para auditorías bancarias y cero vendor lock-in.',
         analogy: 'Es "el libro mayor contable con máquina del tiempo": te permite ver exactamente cómo estaba una cuenta en cualquier fecha pasada, manteniendo los archivos 100% en tu poder.',
-        tech: 'Apache Iceberg (Parquet) + BigLake Metastore',
+        tech: 'Apache Iceberg (Parquet) + BigLake (US)',
         verticals: 'I, II, III y IV (Base Unificada)',
-        tf: 'google_bigquery_table + biglake_catalog',
+        tf: 'bigquery.tf (google_bigquery_connection.biglake_iceberg)',
         cost: 'Storage GCS (~$0.02/GB) sin duplicar copias',
         pitch: '"Apache Iceberg sobre GCS garantiza transacciones ACID y auditoría Time Travel, cumpliendo el mandato de que Lumina Bank sea dueña total de sus datos en formato abierto."'
       },
@@ -2084,10 +2140,10 @@
         whatIs: 'Data Warehouse serverless en la nube capaz de ejecutar consultas analíticas SQL sobre terabytes y petabytes en segundos.',
         role: 'Aloja la capa Gold en Esquema Estrella (tablas de hechos y dimensiones conformadas) particionada por fecha y clusterizada por distrito y banco para BI y APIs.',
         analogy: 'Es la "vitrina ejecutiva de alta velocidad": los datos ya vienen cruzados y listos para responder preguntas estratégicas en segundos.',
-        tech: 'BigQuery Particionado + Clusterizado',
+        tech: 'BigQuery Multi-Región US (Particionado + Clusterizado)',
         verticals: 'Verticales II, III y IV',
-        tf: 'google_bigquery_dataset & google_bigquery_table',
-        cost: 'Mínimo escaneo gracias a particiones y clustering',
+        tf: 'bigquery.tf (lumina_bronze, lumina_silver, lumina_gold)',
+        cost: 'Mínimo escaneo + zero-copy JOIN con SEC/Trends/EDI',
         pitch: '"Gold en BigQuery entrega respuestas sub-segundo para predicción de liquidez, benchmarking contra SEC y monitoreo de infraestructura."'
       },
       {
@@ -2132,10 +2188,10 @@
         whatIs: 'Herramienta estándar de Infraestructura como Código que permite declarar, versionar y desplegar todos los recursos de la nube desde archivos de texto.',
         role: 'Automatiza la creación reproducible de buckets GCS, BigQuery, tablas Iceberg/BigLake, Pub/Sub, Redis, IAM, Workflows y Cloud Run sin pasos manuales.',
         analogy: 'Es el "plano arquitectónico ejecutable": con un solo comando construye toda la plataforma igual en desarrollo, pruebas o recuperación ante desastres.',
-        tech: 'Terraform HCL (Open Source)',
-        verticals: 'Toda la plataforma',
-        tf: 'Raíz IaC: terraform/*.tf',
-        cost: '$0 licencia + ahorro encendiendo/apagando QA',
+        tech: 'Terraform v1.17 HCL (Open Source)',
+        verticals: 'Toda la plataforma (74 recursos activos)',
+        tf: 'terraform/{apis,storage,bigquery,pubsub,iam,governance,orchestration,hot_layer}.tf',
+        cost: '$0 licencia + $0 en reposo en entorno dev',
         pitch: '"Terraform elimina errores manuales, asegura trazabilidad en GitHub y permite levantar una región de contingencia (DRP) en minutos."'
       },
       {
@@ -2150,7 +2206,7 @@
         analogy: 'Es el "director de orquesta": indica exactamente cuándo entra cada instrumento (Drive, Spark, BigQuery) para que todo suene sincronizado.',
         tech: 'Cloud Workflows YAML + Cloud Scheduler',
         verticals: 'Flujo Batch End-to-End',
-        tf: 'google_workflows_workflow & google_cloud_scheduler_job',
+        tf: 'orchestration.tf (lumina-medallion-orchestrator • SUCCEEDED)',
         cost: '~$0 – $5/mes (serverless por paso)',
         pitch: '"Elegimos Cloud Workflows por su costo serverless mínimo frente a un clúster Airflow 24/7, optimizando el costo por transacción sin perder control del flujo."'
       },
@@ -2164,9 +2220,9 @@
         whatIs: 'Capa centralizada de gobierno, catálogo, linaje y calidad de datos que unifica Data Lakes (GCS/Iceberg) y Data Warehouses (BigQuery).',
         role: 'Organiza la plataforma en 4 Data Domains (Fraude, Liquidez, Finanzas, Infraestructura), descubre esquemas automáticamente y ejecuta reglas de calidad de datos.',
         analogy: 'Es el "bibliotecario y auditor de calidad" que sabe dónde está cada dato, de dónde vino y verifica que no tenga errores.',
-        tech: 'Dataplex Lakes, Zones & Auto Data Quality',
+        tech: 'Dataplex Universal Catalog + Data Catalog Policy Tags',
         verticals: 'Todas (4 Data Domains)',
-        tf: 'google_dataplex_lake & google_dataplex_zone',
+        tf: 'governance.tf (google_data_catalog_taxonomy & policy_tag)',
         cost: 'Pago por uso de escaneos DQ y metadatos',
         pitch: '"Dataplex nos da gobierno unificado sobre GCS, Iceberg y BigQuery con dominios claros de negocio y controles automáticos de calidad."'
       },
@@ -2182,7 +2238,7 @@
         analogy: 'Es la "bóveda con llave propia y lentes de privacidad": cada rol ve solo lo autorizado y únicamente el banco tiene la llave maestra.',
         tech: 'Cloud DLP • Policy Tags • IAM • KMS CMEK',
         verticals: 'Todas (Cumplimiento Regulatorio)',
-        tf: 'google_kms_crypto_key, IAM & Data Catalog Tags',
+        tf: 'governance.tf (lumina_pii_sha256_mask) + iam.tf (4 SAs)',
         cost: 'Costo marginal frente al riesgo regulatorio',
         pitch: '"La seguridad es transversal desde el diseño: llaves CMEK del banco, acceso de mínimo privilegio y enmascaramiento dinámico de PII por rol."'
       }
@@ -2211,22 +2267,22 @@
         ]
       },
       demo: {
-        monthly: '$18 – $35 / mes',
-        monthlySub: 'Entorno piloto / sandbox en GCP con teardown Terraform',
+        monthly: '$0 – $15 / mes',
+        monthlySub: 'Entorno real en grupo5-data-lakehouse-ucsur26 ($0 en reposo)',
         perTx: '~$0.00004 / tx',
         perTxSub: 'Muestra simulada de PaySim + datasets públicos en Free Tier',
-        peak: 'Piloto En Vivo',
+        peak: 'Piloto Activo',
         savings: '95% Free Tier',
-        th: 'Costo Mensual Est. (Piloto)',
+        th: 'Costo Mensual Est. (Dev/Piloto)',
         rows: [
-          ['Cloud Pub/Sub (Streaming)', 'Primeros 10 GB/mes incluidos en Free Tier', '$0 – $2'],
-          ['Cloud Dataflow (Apache Beam)', 'Ejecución controlada durante pruebas y demostración', '$6 – $12'],
-          ['Memorystore Redis (o contenedor)', 'Aprovisionado con Terraform bajo demanda / Docker', '$0 – $8'],
-          ['GCS Bronze + Apache Iceberg Silver', 'Buckets < 10 GB en us-central1', '$0 – $1'],
-          ['Dataproc Serverless (PySpark)', 'Jobs batch puntuales para construir Silver Iceberg', '$3 – $6'],
-          ['BigQuery Gold (Storage + Queries)', '1 TB de queries y 10 GB storage gratis al mes', '$0 – $2'],
+          ['Cloud Pub/Sub (Streaming + DLQ)', 'Primeros 10 GB/mes incluidos en Free Tier', '$0'],
+          ['Cloud Dataflow (Apache Beam)', 'Ejecución puntual durante pruebas y demostración', '$3 – $8'],
+          ['Memorystore Redis (Hot Layer)', 'Flag enable_redis = false en reposo; se enciende solo en demo', '$0 – $2'],
+          ['GCS Bronze + Silver Iceberg + Temp', 'Bronze/Silver en multi-región US + Temp 7d en us-central1', '$0 – $1'],
+          ['Dataproc Serverless (PySpark)', 'Jobs batch puntuales para construir Silver Iceberg', '$2 – $4'],
+          ['BigQuery Gold (Storage + Queries)', '1 TB de queries y 10 GB storage gratis al mes (US zero-copy)', '$0'],
           ['Cloud Run (FastAPI + Drive Jobs)', '2 millones de requests gratis al mes', '$0'],
-          ['Workflows + Dataplex + DLP + KMS', 'Nivel gratuito y llaves básicas de prueba', '$1 – $4']
+          ['Workflows + Policy Tags PII + IAM', 'Nivel gratuito serverless (Scheduler pausado en dev)', '$0']
         ]
       }
     };
@@ -2249,13 +2305,6 @@
       document.getElementById('insPitch').textContent = info.pitch;
     }
 
-    function locateInDiagram(id) {
-      // Reset flow filter so target icon is visible
-      setFlowFilter('all', document.querySelector('[data-filter="all"]'));
-      selectNode(id);
-      document.getElementById('arquitectura').scrollIntoView({ behavior: 'smooth' });
-    }
-
     let currentGlossCat = 'all';
     function filterGlossary(cat, btn) {
       currentGlossCat = cat;
@@ -2265,7 +2314,8 @@
     }
 
     function renderGlossary() {
-      const q = (document.getElementById('glossSearch').value || '').toLowerCase().trim();
+      const input = document.getElementById('glossSearch');
+      const q = (input ? input.value : '').toLowerCase().trim();
       const grid = document.getElementById('glossaryGrid');
       const items = serviceCatalog.filter(s => {
         const matchCat = currentGlossCat === 'all' || s.category === currentGlossCat;
@@ -2296,7 +2346,6 @@
           </div>
           <div class="gloss-footer">
             <span style="font-size:11.5px; color: var(--text-muted);">${s.tech}</span>
-            <button class="locate-btn" onclick="locateInDiagram('${s.id}')">Ubicar en diagrama ↑</button>
           </div>
         </article>
       `).join('');
@@ -2343,23 +2392,6 @@
       });
     }
 
-    let isPaused = false;
-    function togglePause() {
-      isPaused = !isPaused;
-      const svg = document.getElementById('archSvg');
-      document.getElementById('archShell').classList.toggle('paused', isPaused);
-      document.getElementById('btnPause').textContent = isPaused ? 'Reanudar' : 'Pausar';
-      if (isPaused && svg.pauseAnimations) svg.pauseAnimations();
-      if (!isPaused && svg.unpauseAnimations) svg.unpauseAnimations();
-    }
-
-    function openTab(tabId, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(tabId).classList.add('active');
-    }
-
     function setCostEnv(env) {
       const cfg = costData[env];
       document.getElementById('btnCostProd').classList.toggle('active', env === 'prod');
@@ -2391,8 +2423,9 @@
       });
     });
 
-    // Update dynamic count in "Todos" button and initialize UI
-    document.querySelector('#glossFilters .ctrl-btn').textContent = `Todos (${serviceCatalog.length})`;
+    // Inicializar estado inicial limpio
+    const glossAllBtn = document.querySelector('#glossFilters .ctrl-btn');
+    if (glossAllBtn) glossAllBtn.textContent = `Todos (${serviceCatalog.length})`;
     selectNode('silver');
     renderGlossary();
     setCostEnv('prod');
