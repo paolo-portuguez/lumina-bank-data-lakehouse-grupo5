@@ -42,13 +42,15 @@
 * **Fecha límite Repositorio:** **29 de diciembre de 2026 — 5:00 pm**
 * **Sustentación y Demo Final:** **29 de diciembre de 2026, en clase** *(nota individual y grupal)*
 * **Componentes:**
-  - [ ] **Capa de Exposición y Servicios (APIs):** construir API REST `FastAPI` en `api/` conectada a `lumina_gold` (BigQuery) y desplegarla en **Cloud Run** (usando `lumina-sa-api` y Artifact Registry `lumina-docker`).
-  - [ ] **Tablero BI (Looker Studio):** conectar Looker Studio a `lumina_gold` para visualizar las 4 verticales de Lumina Bank.
-  - [ ] **Demostración de Caso de Uso Funcional:** demo en vivo de un pipeline End-to-End (Streaming Pub/Sub + Orquestador Workflows + BigQuery Gold + API Cloud Run + Looker Studio).
+  - [x] **Capa de Exposición y Servicios (APIs):** API REST `FastAPI` (`api/`) construida con Cloud Build, almacenada en Artifact Registry (`lumina-docker`) y desplegada en **Cloud Run** con `lumina-sa-api`:
+    - **URL en vivo:** `https://lumina-api-5mkftqnxqq-uc.a.run.app` (Swagger: `https://lumina-api-5mkftqnxqq-uc.a.run.app/docs`)
+    - **Verificado:** `/health` → `status: OK`, `25,000` transacciones y `210` fraudes leídos en vivo desde `lumina_gold` (`452.9 ms`).
+  - [ ] **Tablero BI (Looker Studio):** conectar Looker Studio a `grupo5-data-lakehouse-ucsur26.lumina_gold` con 4 bloques/páginas para las 4 verticales de Lumina Bank.
+  - [ ] **Demostración de Caso de Uso Funcional:** guion de demo en vivo End-to-End (Streaming Pub/Sub → Silver Apache Iceberg → BigQuery Gold → API FastAPI Swagger → Looker Studio).
   - [ ] **Paquete Final en Plataforma:**
-    - Informe detallado con capturas de pantalla de GCP, BigQuery, Iceberg, API y Looker Studio.
-    - Código de despliegue estructurado en GitHub *(ya avanzado al ~80%)*.
-    - Presentación (PowerPoint / Google Slides + `docs/index.html`) con los **10 puntos obligatorios**:
+    - Informe detallado con capturas de pantalla reales (GCP Storage/Iceberg, BigQuery Gold, Cloud Run Swagger, Looker Studio y Terraform).
+    - Código de despliegue estructurado en GitHub *(prácticamente 100% completo)*.
+    - Presentación final (PowerPoint / Google Slides + `docs/index.html`) con los **10 puntos obligatorios**:
       1. Resumen ejecutivo — Alcance de la Migración/Implementación
       2. Situación actual
       3. Criterios de éxito, performance, en formato KPI

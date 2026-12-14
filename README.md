@@ -59,6 +59,7 @@ databank-metropolitan-lumina/
 ## Hoja de Ruta del Proyecto
 
 - [x] **Fase 0:** Definición de arquitectura Data Lakehouse Medallion, estructura de portafolio GitHub y portal HTML5 interactivo.
-- [x] **Entrega 1 (19 Dic 2026):** Blueprint End-to-End, Integración Multifuente y Sustentación Técnica, Económica y DRP/HA (`docs/index.html`).
-- [x] **Entrega 2 (22 Dic 2026):** Despliegue real con Terraform (74 recursos en `grupo5-data-lakehouse-ucsur26`), carga Bronze → **Apache Iceberg Silver** (`data/*.parquet` + `v0.metadata.json`) → **Modelo Estrella Gold** (25,000 tx + *zero-copy* Google Trends y SEC), Gobierno PII (SHA-256 + Policy Tags) y Streaming Pub/Sub (`pipelines/`).
-- [ ] **Entrega 3 (29 Dic 2026):** API **FastAPI** en Cloud Run (`api/`), tablero **Looker Studio** conectado a `lumina_gold`, Demo End-to-End e informe/presentación final.
+- [x] **Entrega 1 (19 Dic 2026):** Blueprint End-to-End, Integración Multifuente y Sustentación Técnica, Económica y DRP/HA (`docs/index.html` + `docs/Entrega_1_Lumina_Bank_Grupo5.pdf`).
+- [x] **Entrega 2 (22 Dic 2026):** Despliegue real con Terraform (74 recursos en `grupo5-data-lakehouse-ucsur26`), carga Bronze → **Apache Iceberg Silver** (`data/*.parquet` + `v0.metadata.json`) → **Modelo Estrella Gold** (25,000 tx + *zero-copy* Google Trends y SEC), Gobierno PII (SHA-256 + Policy Tags) y Streaming Pub/Sub validado (`pipelines/`).
+- [x] **Entrega 3 — Bloque 1 (API en Cloud Run):** API **FastAPI** desplegada y verificada en vivo (`https://lumina-api-5mkftqnxqq-uc.a.run.app/docs`) conectada a `lumina_gold` con `lumina-sa-api`.
+- [ ] **Entrega 3 — Bloques 2 y 3 (29 Dic 2026):** Tablero **Looker Studio** sobre `lumina_gold`, guion de Demo End-to-End, Informe Final con capturas y Presentación con los 10 puntos obligatorios.
