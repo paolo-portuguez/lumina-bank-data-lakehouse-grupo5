@@ -94,6 +94,7 @@ resource "google_project_iam_member" "orchestrator_roles" {
   for_each = toset([
     "roles/workflows.invoker",
     "roles/bigquery.jobUser",
+    "roles/bigquery.metadataViewer",
     "roles/dataproc.editor",
     "roles/run.invoker",
     "roles/logging.logWriter",
