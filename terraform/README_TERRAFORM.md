@@ -69,13 +69,13 @@ terraform -chdir=terraform validate
 ```bash
 terraform -chdir=terraform plan -out=tfplan
 ```
-> Consulta el estado real de GCP, lo compara con tus archivos `.tf` y guarda el plan exacto (`72 to add, 0 to change, 0 to destroy` con flags por defecto) en `terraform/tfplan`.
+> Consulta el estado real de GCP, lo compara con tus archivos `.tf` y guarda el plan exacto (`74 to add, 0 to change, 0 to destroy` con flags por defecto) en `terraform/tfplan`.
 
 ### Paso 5: Aplicar la infraestructura real en GCP
 ```bash
 terraform -chdir=terraform apply tfplan
 ```
-> Crea los 72 recursos en orden de dependencias (primero APIs, luego buckets/datasets/tópicos/Service Accounts/IAM/políticas y orquestador) y guarda el estado en `terraform/terraform.tfstate` (ignorado por Git).
+> Crea los 74 recursos en orden de dependencias (primero APIs, luego buckets/datasets/tópicos/Service Accounts/IAM/políticas y orquestador) y guarda el estado en `terraform/terraform.tfstate` (ignorado por Git).
 >
 > **Nota sobre Pub/Sub DLQ (si ocurre en el primer `apply`):** en proyectos GCP recién creados, el agente interno de Pub/Sub (`gcp-sa-pubsub`) puede tardar unos segundos en aparecer la primera vez que se habilita `pubsub.googleapis.com`. Si Terraform indica que esa Service Account aún no existe, ejecuta:
 > ```bash
@@ -145,7 +145,7 @@ git push origin main
 
 ---
 
-## 6. Activar Recursos Opcionales o Limpiar el Entorno
+## 6. Activar Recursos Opcionales o Eliminar Toda la Infraestructura (Teardown \$0)
 
 - **Encender Memorystore Redis solo para demo en vivo:**
   ```bash
@@ -155,7 +155,14 @@ git push origin main
   ```bash
   terraform -chdir=terraform apply -var="enable_redis=false"
   ```
-- **Destruir toda la infraestructura de `dev` (opcional al finalizar el curso):**
+- **Destruir toda la infraestructura al finalizar el curso (en orden correcto):**
+  > **Importante:** si ya desplegaste la API `lumina-api` en Cloud Run (Paso 3), primero elimina el servicio de Cloud Run y la imagen Docker (ver [`../api/README_API.md`](../api/README_API.md#6-apagar-y-eliminar-el-servicio-de-cloud-run-teardown)), y luego ejecuta:
   ```bash
   terraform -chdir=terraform destroy
   ```
+
+---
+
+## Siguiente Paso en el Flujo Completo
+
+Una vez creada la infraestructura, continúa con **[`../pipelines/README_PIPELINES.md`](../pipelines/README_PIPELINES.md)** para poblar Bronze, Silver Apache Iceberg, Gold Modelo Estrella y Streaming Pub/Sub.

@@ -1,7 +1,7 @@
 -- ============================================================================
--- CAPA DE EXPOSICIÓN BI: 4 Vistas Curadas en `lumina_gold` para Looker Studio
+-- CAPA DE EXPOSICIÓN BI: 4 Vistas Curadas en `lumina_gold` para Analítica y API
 -- Costo de almacenamiento: $0 (vistas lógicas sobre tablas particionadas Gold).
--- Evitan blends complejos en Looker Studio y exponen nombres legibles de negocio.
+-- Exponen nombres legibles de negocio y KPIs pre-calculados para las 4 verticales.
 -- ============================================================================
 
 -- 1. Vertical I — Fraude, Latencia y Volumen Diario por Distrito y Banco

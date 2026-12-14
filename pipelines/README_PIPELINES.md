@@ -12,7 +12,14 @@ Este directorio contiene los pipelines funcionales (Entrega 2) para **poblar el 
 | **2** | [`batch/02_bronze_external_tables.sql`](./batch/02_bronze_external_tables.sql) | **Bronze (BigLake)** | Crea 6 **tablas externas BigLake** en `lumina_bronze` apuntando directo a GCS Bronze mediante la conexión `lumina-biglake-iceberg` (sin duplicar almacenamiento). |
 | **3** | [`batch/03_silver_iceberg_medallion.sql`](./batch/03_silver_iceberg_medallion.sql) | **Silver (Apache Iceberg)** | Crea y puebla 2 tablas abiertas **Apache Iceberg** (`transactions_iceberg` y `atm_telemetry_iceberg`) en `lumina_silver`, escribiendo archivos **Parquet + metadatos Iceberg** reales en `gs://grupo5-data-lakehouse-ucsur26-silver/iceberg_warehouse/`. Aplica limpieza, **seudonimización PII SHA-256** (`nameOrig`, `nameDest`), llaves conformadas (`fecha_id`, `distrito_id`, `banco_id`, `terminal_id`) y score de riesgo antifraude. |
 | **4** | [`batch/04_gold_star_schema.sql`](./batch/04_gold_star_schema.sql) | **Gold (Modelo Estrella)** | Materializa **4 dimensiones** (`dim_tiempo`, `dim_distrito_banco`, `dim_terminal_canal`, `dim_sector_benchmark`) y **4 tablas de hechos** (`fact_transacciones_fraude`, `fact_liquidez_diaria`, `fact_benchmark_sec`, `fact_salud_infraestructura`) particionadas y clusterizadas, ejecutando **zero-copy JOINs** en multi-región `US` contra `bigquery-public-data.google_trends.top_terms` y `bigquery-public-data.sec_quarterly_financials.quick_summary`. |
-| **5** | [`streaming/01_publish_stream_simulator.py`](./streaming/01_publish_stream_simulator.py) | **Streaming (Pub/Sub)** | Publica eventos JSON en vivo (modo `normal` o `peak` Cyber Monday) hacia `lumina-transactions-stream` y `lumina-atm-telemetry-stream` para demostrar la ingesta de baja latencia. |
+| **5** | [`batch/05_gold_bi_views.sql`](./batch/05_gold_bi_views.sql) | **Gold (Vistas BI)** | Crea **4 vistas analíticas pre-cruzadas** (`vw_bi_v1_fraude_operaciones`, `vw_bi_v2_liquidez_distrito`, `vw_bi_v3_benchmark_sec`, `vw_bi_v4_infraestructura_iot`) con costo \$0 de almacenamiento. |
+| **6** | [`streaming/01_publish_stream_simulator.py`](./streaming/01_publish_stream_simulator.py) | **Streaming (Pub/Sub)** | Publica eventos JSON en vivo (modo `normal` o `peak` Cyber Monday) hacia `lumina-transactions-stream` y `lumina-atm-telemetry-stream` para demostrar la ingesta de baja latencia. |
+
+> **Nota si clonaste el repositorio en otro proyecto GCP:** antes de correr los archivos `.sql`, reemplaza `grupo5-data-lakehouse-ucsur26` por tu propio `PROJECT_ID`:
+> ```bash
+> # Ejemplo macOS (ajusta MI_PROYECTO_GCP):
+> sed -i '' 's/grupo5-data-lakehouse-ucsur26/MI_PROYECTO_GCP/g' pipelines/batch/*.sql
+> ```
 
 ---
 
@@ -56,11 +63,12 @@ gcloud storage ls -r gs://grupo5-data-lakehouse-ucsur26-silver/iceberg_warehouse
 
 ---
 
-### Paso 4: Materializar el **Modelo Estrella** en `lumina_gold` (Zero-Copy con Google Trends y SEC)
+### Paso 4: Materializar el **Modelo Estrella** y las **4 Vistas BI** en `lumina_gold` (Zero-Copy con Google Trends y SEC)
 ```bash
 bq query --use_legacy_sql=false --location=US < pipelines/batch/04_gold_star_schema.sql
+bq query --use_legacy_sql=false --location=US < pipelines/batch/05_gold_bi_views.sql
 
-# Verifica las 8 tablas del Modelo Estrella (4 dimensiones + 4 hechos)
+# Verifica los 12 objetos en lumina_gold (4 dimensiones + 4 hechos + 4 vistas BI)
 bq ls --project_id=grupo5-data-lakehouse-ucsur26 lumina_gold
 ```
 
@@ -123,3 +131,11 @@ git add README.md pipelines/
 git commit -m "feat(pipelines): poblar Lakehouse Medallion (Bronze, Silver Iceberg, Gold Estrella y Pub/Sub)"
 git push origin main
 ```
+
+---
+
+## Siguiente Paso en el Flujo Completo
+
+Con el Data Lakehouse poblado, continúa con **[`../api/README_API.md`](../api/README_API.md)** para desplegar la API **FastAPI** y el **Dashboard Ejecutivo en vivo (`/dashboard`)** en Google Cloud Run.
+
+> Para apagar/eliminar todos los datos y servicios al terminar el curso, consulta la sección **Caso C — Teardown** en [`../README.md`](../README.md#caso-c--cómo-apagar-y-eliminar-todos-los-servicios-orden-inverso--costo-0-garantizado).

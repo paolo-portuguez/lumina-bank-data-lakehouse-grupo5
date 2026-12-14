@@ -39,14 +39,14 @@ gcloud services enable cloudbuild.googleapis.com \
 ```
 > *También quedó declarada en `terraform/apis.tf` para mantener la infraestructura 100% sincronizada.*
 
-### Paso 2: Construir y subir la imagen Docker a Artifact Registry (`lumina-docker`)
+### Paso 2: Construir y subir la imagen Docker (`v2`, con API + Dashboard) a Artifact Registry (`lumina-docker`)
 ```bash
 gcloud builds submit ./api \
   --project=grupo5-data-lakehouse-ucsur26 \
   --region=us-central1 \
-  --tag=us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api:v1
+  --tag=us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api:v2
 ```
-> Toma ~1 a 2 minutos. Al terminar, verás la imagen `lumina-api:v1` dentro de **Artifact Registry → `lumina-docker`**.
+> Toma ~1 a 2 minutos. Al terminar, verás la imagen `lumina-api:v2` dentro de **Artifact Registry → `lumina-docker`**.
 >
 > **Nota:** Si acabas de habilitar `cloudbuild.googleapis.com` por primera vez y el primer intento responde `PERMISSION_DENIED`, espera ~30–60 segundos a que GCP propague los permisos del agente de Cloud Build y vuelve a ejecutar el mismo comando.
 
@@ -55,7 +55,7 @@ gcloud builds submit ./api \
 gcloud run deploy lumina-api \
   --project=grupo5-data-lakehouse-ucsur26 \
   --region=us-central1 \
-  --image=us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api:v1 \
+  --image=us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api:v2 \
   --service-account=lumina-sa-api@grupo5-data-lakehouse-ucsur26.iam.gserviceaccount.com \
   --set-env-vars="PROJECT_ID=grupo5-data-lakehouse-ucsur26,BQ_DATASET_GOLD=lumina_gold,BQ_LOCATION=US" \
   --min-instances=0 \
@@ -63,7 +63,7 @@ gcloud run deploy lumina-api \
   --memory=512Mi \
   --allow-unauthenticated
 ```
-> Al terminar, Cloud Run imprimirá la **Service URL** pública HTTPS (por ejemplo: `https://lumina-api-xxxxxxxxxx-uc.a.run.app`).
+> Al terminar, Cloud Run imprimirá la **Service URL** pública HTTPS (en este proyecto: `https://lumina-api-5mkftqnxqq-uc.a.run.app`). Abre **`/dashboard`** para el Dashboard Ejecutivo en vivo y **`/docs`** para Swagger UI.
 
 ---
 
@@ -109,29 +109,7 @@ curl -s "${API_URL}/v1/operaciones/benchmark-sec" | python3 -m json.tool
 curl -s "${API_URL}/v1/infraestructura/congestion?limit=5" | python3 -m json.tool
 ```
 
-> **Tip para tu sustentación y capturas:** abre `${API_URL}/docs` en tu navegador para mostrar **Swagger UI en vivo** ejecutando consultas reales contra BigQuery Gold y el motor antifraude.
-
-### Actualizar a `v2` (con Dashboard Ejecutivo en `/dashboard`)
-```bash
-# 1. Construir imagen v2 en Cloud Build -> Artifact Registry
-gcloud builds submit ./api \
-  --project=grupo5-data-lakehouse-ucsur26 \
-  --region=us-central1 \
-  --tag=us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api:v2
-
-# 2. Actualizar el servicio Cloud Run
-gcloud run deploy lumina-api \
-  --project=grupo5-data-lakehouse-ucsur26 \
-  --region=us-central1 \
-  --image=us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api:v2 \
-  --service-account=lumina-sa-api@grupo5-data-lakehouse-ucsur26.iam.gserviceaccount.com \
-  --set-env-vars="PROJECT_ID=grupo5-data-lakehouse-ucsur26,BQ_DATASET_GOLD=lumina_gold,BQ_LOCATION=US" \
-  --min-instances=0 \
-  --max-instances=10 \
-  --memory=512Mi \
-  --allow-unauthenticated
-```
-> Al finalizar, abre tu Dashboard Ejecutivo en vivo en: **`https://lumina-api-5mkftqnxqq-uc.a.run.app/dashboard`**
+> **Tip para tu sustentación:** abre `${API_URL}/dashboard` para mostrar los gráficos conectados en vivo a BigQuery Gold y `${API_URL}/docs` para probar el motor antifraude en Swagger UI.
 
 ---
 
@@ -140,6 +118,26 @@ gcloud run deploy lumina-api \
 ```bash
 git status
 git add api/ terraform/apis.tf
-git commit -m "feat(api): FastAPI conectada a BigQuery Gold y despliegue en Cloud Run"
+git commit -m "feat(api): FastAPI y Dashboard Ejecutivo en Cloud Run"
 git push origin main
 ```
+
+---
+
+## 6. Apagar y Eliminar el Servicio de Cloud Run (Teardown)
+
+Cloud Run está configurado con `--min-instances=0` (escala a cero y cuesta **\$0** cuando nadie consulta la URL). Si al terminar el curso deseas eliminar completamente el servicio y la imagen Docker (paso previo obligatorio antes de `terraform destroy`):
+
+```bash
+# 1. Eliminar el servicio Cloud Run
+gcloud run services delete lumina-api \
+  --project=grupo5-data-lakehouse-ucsur26 \
+  --region=us-central1 --quiet
+
+# 2. Eliminar la imagen Docker en Artifact Registry
+gcloud artifacts docker images delete \
+  us-central1-docker.pkg.dev/grupo5-data-lakehouse-ucsur26/lumina-docker/lumina-api \
+  --delete-tags --quiet
+```
+
+Luego continúa con `terraform -chdir=terraform destroy` como se indica en [`../README.md`](../README.md#caso-c--cómo-apagar-y-eliminar-todos-los-servicios-orden-inverso--costo-0-garantizado).
