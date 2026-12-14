@@ -44,8 +44,9 @@ databank-metropolitan-lumina/
 ├── terraform/              # Infraestructura como Código (GCP: GCS, BigQuery, Iceberg, Pub/Sub, IAM)
 │   └── README.md           # Guía documentada de recursos Terraform y comandos de despliegue
 ├── pipelines/
-│   ├── streaming/          # Simulador PaySim + pipeline Dataflow / Apache Beam (Entrega 2)
-│   └── batch/              # Ingesta Google Drive + Spark Iceberg Silver + SQL Gold (Entrega 2)
+│   ├── README.md           # Guía documentada para poblar Bronze, Silver Iceberg, Gold y Streaming
+│   ├── streaming/          # Simulador PaySim + IoT hacia Cloud Pub/Sub (Entrega 2)
+│   └── batch/              # Ingesta GCS Bronze + Apache Iceberg Silver + Modelo Estrella Gold (Entrega 2)
 ├── api/                    # API FastAPI en Cloud Run para exposición (Entrega 3)
 ├── CONTEXTO_Y_PLAN.md      # Plan maestro, entregables y decisiones del proyecto
 └── README.md               # Portada del portafolio
